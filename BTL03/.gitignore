@@ -1,2 +1,9 @@
 
 *.npy
+
+*.csv
+*.npy
+*.pth
+*.pt
+*.h5
+*.zip
