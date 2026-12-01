@@ -61,6 +61,28 @@ Mỗi run ra `<out_dir>/<name>_s<seed>/` gồm `best.pt`, `last.pt`, `config.yam
 Thư mục đã có kết quả sẽ không bị ghi đè (cần `--resume`, hoặc xóa thư mục nếu muốn chạy lại từ đầu).
 Sáu cấu hình thí nghiệm E1 đến E6 nằm trong `configs/`.
 
+## Theo dõi bằng Weights & Biases, tuning, file Excel quản lý
+
+```bash
+wandb login                                   # một lần trên mỗi máy / mỗi phiên Colab
+python -m gtsrb.train --config configs/e2_resnet18.yaml --seed 42 --out_dir runs --wandb
+# không có mạng: WANDB_MODE=offline, chạy xong thì: wandb sync runs/e2_s42/wandb/offline-run-*
+
+# B2: lưới lr x weight_decay trên val (không dùng test)
+python -m gtsrb.tune --config configs/e2_resnet18.yaml --seed 42 --epochs 10 --out_dir runs_tune --wandb
+
+# cập nhật file Excel (phân công, nhật ký huấn luyện, sự cố, thông số mô hình) từ các thư mục run
+python -m gtsrb.report --runs runs --out docs/quan_ly_do_an.xlsx
+```
+
+Với `--wandb`, mỗi epoch ghi `train/loss`, `val/loss`, `val/acc`, `val/macro_f1`, `lr`; cứ `wandb.log_every` bước
+ghi chuẩn gradient toàn mạng (`grad/global_norm`), chuẩn gradient / trọng số và tỉ lệ grad/weight của từng khối
+(`grad_norm/*`, `weight_norm/*`, `grad_to_weight/*`); `wandb.watch` ghi histogram gradient và trọng số.
+So `grad_norm/*` theo độ sâu giữa E2 (ResNet-18) và E6 (Plain-18) để trả lời RQ2; lúc khởi tạo thì đo bằng
+`python -m gtsrb.models.gradflow --seed 42 --wandb` (ghi `results/gradflow_s42.csv`).
+Histogram của `wandb.watch` lấy gradient lúc backward nên khi bật AMP còn nhân hệ số `step/amp_scale`;
+các chỉ số `grad_norm/*` thì đã chia lại về gradient thật.
+
 ## Quản lý thí nghiệm
 
 - **Kết quả:** thư mục Google Drive chung (`runs/`, `results/`, `figures/`). Checkpoint `.pt` chỉ để trên Drive, không vào Git.

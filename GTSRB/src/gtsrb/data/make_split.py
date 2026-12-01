@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from gtsrb.utils.config import ROOT
+from gtsrb.utils.console import utf8_console
 
 EXTS = {".ppm", ".png", ".jpg", ".jpeg"}
 ROI_COLS = ["x1", "y1", "x2", "y2"]
@@ -100,6 +101,7 @@ def check_no_leak(df: pd.DataFrame) -> None:
 
 
 def main():
+    utf8_console()
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", required=True, help="thư mục ảnh train, ví dụ data/raw/Train")
     ap.add_argument("--out", default="data/splits/split_manifest.csv")

@@ -8,15 +8,15 @@ import json
 import torch
 import torch.nn as nn
 
+from gtsrb.models.plain18 import Plain18
+from gtsrb.models.resnet18 import ResNet18
 from gtsrb.models.small_cnn import SmallCNN
 from gtsrb.utils.config import ROOT
 
-# B thêm resnet18 và plain18 vào đây, ví dụ:
-#   from gtsrb.models.resnet18 import ResNet18
-#   NETS["resnet18"] = lambda num_classes: ResNet18(num_classes, skip=True)
-#   NETS["plain18"] = lambda num_classes: ResNet18(num_classes, skip=False)
 NETS = {
     "small_cnn": SmallCNN,
+    "resnet18": lambda num_classes: ResNet18(num_classes, skip=True),
+    "plain18": Plain18,
 }
 
 

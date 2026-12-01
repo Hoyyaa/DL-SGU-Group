@@ -21,4 +21,9 @@ train:
   num_workers: 2
 model:
   name: resnet18
-seed: 42
+# seed không ghi ở đây: luôn lấy từ --seed (42, 43, 44)
+wandb:              # chỉ dùng khi chạy train.py với --wandb
+  project: gtsrb
+  entity: null      # tên team trên wandb.ai nếu cả nhóm dùng chung một project
+  log_every: 50     # mỗi 50 bước ghi loss, lr, chuẩn gradient / trọng số từng khối
+  watch_freq: 200   # mỗi 200 bước ghi histogram gradient và trọng số (wandb.watch)
