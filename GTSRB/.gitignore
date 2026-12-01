@@ -9,3 +9,5 @@
 __pycache__/
 *.npz
 /*.png
+/runs_tune/
+wandb/

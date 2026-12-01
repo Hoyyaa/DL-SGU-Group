@@ -22,5 +22,10 @@ class SmallCNN(nn.Module):
         self.features = nn.Sequential(conv_block(3, 32), conv_block(32, 64), conv_block(64, 128))
         self.head = nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(128, num_classes))
 
+    @property
+    def layers(self):
+        """Tên chung với ResNet để Grad-CAM luôn lấy model.net.layers[-1]. Chỉ là bí danh, state_dict không đổi."""
+        return self.features
+
     def forward(self, x):
         return self.head(self.features(x))

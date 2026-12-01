@@ -18,6 +18,7 @@ from PIL import Image
 
 from gtsrb.data.make_split import resolve_train_dir
 from gtsrb.utils.config import ROOT, load_config
+from gtsrb.utils.console import utf8_console
 
 
 def load_image(path: Path, size: int, roi=None) -> np.ndarray:
@@ -79,6 +80,7 @@ def build_test_cache(test_dir: Path, csv_path: Path, out_path: Path, size: int, 
     gt = gt.rename(columns={"Path": "Filename", "Roi.X1": "x1", "Roi.Y1": "y1", "Roi.X2": "x2", "Roi.Y2": "y2"})
     files = gt["Filename"].astype(str).str.removeprefix("Test/")  # bỏ tiền tố Test/ nếu có
     x = np.stack([load_image(test_dir / f, size, _roi_of(r, use_roi)) for f, r in zip(files, gt.itertuples())])
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(out_path, x=x, y=gt["ClassId"].to_numpy(dtype=np.int64),
              paths=files.to_numpy(dtype=str), size=size, use_roi=use_roi)
     print(f"Cache test: {x.shape}, use_roi={use_roi} -> {out_path}")
@@ -100,6 +102,7 @@ def load_checked_cache(manifest: pd.DataFrame, cache_path, img_size: int, use_ro
 
 
 def main():
+    utf8_console()
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/base.yaml")
     ap.add_argument("--raw", help="thư mục ảnh train, ví dụ data/raw/Train")
