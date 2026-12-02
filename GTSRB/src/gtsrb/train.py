@@ -2,20 +2,24 @@
 
     python -m gtsrb.train --config configs/e1_small_cnn.yaml --seed 42 --out_dir runs
     python -m gtsrb.train --config configs/e1_small_cnn.yaml --seed 42 --out_dir runs_smoke --fast
+    # theo dõi trên Weights & Biases (loss, metric, gradient, trọng số):
+    python -m gtsrb.train --config configs/e2_resnet18.yaml --seed 42 --out_dir runs --wandb
     # Colab ngắt giữa chừng: chạy lại ĐÚNG lệnh cũ, thêm --resume
     python -m gtsrb.train --config configs/e1_small_cnn.yaml --seed 42 --out_dir runs --resume
 
-Kết quả nằm trong <out_dir>/<name>_s<seed>/: best.pt, last.pt, config.yaml, log.csv, env.json.
-Chỉ dùng tập train và val. Tập test không được đụng tới ở đây.
+Kết quả nằm trong <out_dir>/<name>_s<seed>/: best.pt, last.pt, config.yaml, log.csv, env.json
+(và wandb.json nếu bật --wandb). Chỉ dùng tập train và val. Tập test không được đụng tới ở đây.
 """
 import argparse
 import csv
 import json
 import platform
+import random
 import subprocess
 import time
 from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn as nn
 import yaml
@@ -24,7 +28,9 @@ from sklearn.metrics import f1_score
 from gtsrb.data.dataset import build_dataloaders
 from gtsrb.models import build_model
 from gtsrb.utils.config import ROOT, load_config
+from gtsrb.utils.console import utf8_console
 from gtsrb.utils.seed import set_seed
+from gtsrb.utils.tracking import Tracker
 
 LOG_COLS = ["epoch", "train_loss", "val_loss", "val_acc", "val_macro_f1", "lr", "sec"]
 
@@ -36,9 +42,10 @@ def env_info(model) -> dict:
         except Exception:
             return "unknown"
 
+    status = git("status", "--porcelain", "--", ".")  # chỉ xét GTSRB/, không tính thay đổi ở đồ án khác trong repo
     return {
         "git_commit": git("rev-parse", "HEAD"),
-        "git_dirty": git("status", "--porcelain") not in ("", "unknown"),  # true = có thay đổi chưa commit
+        "git_dirty": status not in ("", "unknown"),  # true = có thay đổi chưa commit
         "python": platform.python_version(),
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
@@ -47,7 +54,24 @@ def env_info(model) -> dict:
     }
 
 
-def train_epoch(model, loader, optimizer, scaler, criterion, device, use_amp):
+def rng_state() -> dict:
+    s = {"python": random.getstate(), "numpy": np.random.get_state(), "torch": torch.get_rng_state()}
+    if torch.cuda.is_available():
+        s["cuda"] = torch.cuda.get_rng_state_all()
+    return s
+
+
+def set_rng_state(s: dict) -> None:
+    # torch.load(map_location=cuda) đưa cả trạng thái RNG lên GPU, nhưng hàm set chỉ nhận tensor CPU
+    random.setstate(s["python"])
+    np.random.set_state(s["numpy"])
+    torch.set_rng_state(s["torch"].cpu())
+    if "cuda" in s and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all([t.cpu() for t in s["cuda"]])
+
+
+def train_epoch(model, loader, optimizer, scaler, criterion, device, use_amp, tracker, step):
+    """Một epoch. Trả về (loss trung bình, số bước đã chạy tính từ đầu run)."""
     model.train()
     loss_sum, n = 0.0, 0
     for x, y in loader:
@@ -55,12 +79,18 @@ def train_epoch(model, loader, optimizer, scaler, criterion, device, use_amp):
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast(device_type=device.type, enabled=use_amp):
             loss = criterion(model(x), y)
+        if not torch.isfinite(loss):
+            raise FloatingPointError(f"Loss = {loss.item()} ở bước {step}. Thử giảm lr hoặc tắt amp trong config.")
         scaler.scale(loss).backward()
+        step += 1
+        if tracker.wants_step(step):
+            scaler.unscale_(optimizer)  # gradient thật (chưa nhân hệ số AMP) trước khi đo
+            tracker.log_step(model, step, loss.item(), optimizer.param_groups[0]["lr"], scaler.get_scale())
         scaler.step(optimizer)
         scaler.update()
         loss_sum += loss.item() * len(y)
         n += len(y)
-    return loss_sum / n
+    return loss_sum / n, step
 
 
 @torch.no_grad()
@@ -80,6 +110,7 @@ def validate(model, loader, criterion, device):
 
 
 def main(argv=None) -> Path:
+    utf8_console()
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--seed", type=int, required=True)
@@ -87,6 +118,7 @@ def main(argv=None) -> Path:
     ap.add_argument("--fast", action="store_true", help="~10%% dữ liệu, tối đa 2 epoch: chỉ để thử pipeline")
     ap.add_argument("--resume", action="store_true", help="tiếp tục từ last.pt")
     ap.add_argument("--stop_after", type=int, default=0, help="(dùng để thử --resume) dừng sau N epoch")
+    ap.add_argument("--wandb", action="store_true", help="ghi metric, gradient, trọng số lên Weights & Biases")
     a = ap.parse_args(argv)
 
     cfg = load_config(a.config, overrides={"seed": a.seed})  # seed luôn lấy từ --seed
@@ -112,7 +144,7 @@ def main(argv=None) -> Path:
                  if t.get("scheduler") == "cosine" else None)
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
-    start_epoch, best_f1 = 1, -1.0
+    start_epoch, best_f1, step = 1, -1.0, 0
     if a.resume and last_path.exists():
         ck = torch.load(last_path, map_location=device, weights_only=False)
         model.load_state_dict(ck["model"])
@@ -121,40 +153,56 @@ def main(argv=None) -> Path:
             scheduler.load_state_dict(ck["scheduler"])
         scaler.load_state_dict(ck["scaler"])
         start_epoch, best_f1 = ck["epoch"] + 1, ck["best_f1"]
+        step = ck.get("step", (start_epoch - 1) * len(train_loader))
+        if "rng" in ck:  # last.pt cũ không có rng: vẫn chạy tiếp được, chỉ không lặp lại y hệt
+            set_rng_state(ck["rng"])
         print(f"Tiếp tục từ epoch {start_epoch}")
 
-    (run_dir / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False))
+    (run_dir / "config.yaml").write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    env = {**env_info(model), "fast": a.fast}  # fast=true: run thử pipeline, không dùng làm số liệu
     if not (run_dir / "env.json").exists():
-        (run_dir / "env.json").write_text(json.dumps(env_info(model), indent=2))
+        (run_dir / "env.json").write_text(json.dumps(env, indent=2))
     if not log_path.exists():
         with open(log_path, "w", newline="") as f:
             csv.writer(f).writerow(LOG_COLS)
 
-    for epoch in range(start_epoch, t["epochs"] + 1):
-        t0 = time.time()
-        lr = optimizer.param_groups[0]["lr"]
-        train_loss = train_epoch(model, train_loader, optimizer, scaler, criterion, device, use_amp)
-        val_loss, val_acc, val_f1 = validate(model, val_loader, criterion, device)
-        if scheduler is not None:
-            scheduler.step()
-        sec = time.time() - t0
+    tracker = Tracker(cfg, run_dir, model, enabled=a.wandb)
+    try:
+        for epoch in range(start_epoch, t["epochs"] + 1):
+            t0 = time.time()
+            lr = optimizer.param_groups[0]["lr"]
+            train_loss, step = train_epoch(model, train_loader, optimizer, scaler, criterion, device, use_amp,
+                                           tracker, step)
+            val_loss, val_acc, val_f1 = validate(model, val_loader, criterion, device)
+            if scheduler is not None:
+                scheduler.step()
+            sec = time.time() - t0
 
-        with open(log_path, "a", newline="") as f:
-            csv.writer(f).writerow([epoch, f"{train_loss:.5f}", f"{val_loss:.5f}", f"{val_acc:.5f}",
-                                    f"{val_f1:.5f}", f"{lr:.6g}", f"{sec:.1f}"])
-        print(f"epoch {epoch}/{t['epochs']}  train_loss {train_loss:.4f}  val_loss {val_loss:.4f}  "
-              f"val_acc {val_acc:.4f}  val_macro_f1 {val_f1:.4f}  ({sec:.0f}s)")
+            row = dict(epoch=epoch, train_loss=train_loss, val_loss=val_loss, val_acc=val_acc,
+                       val_macro_f1=val_f1, lr=lr, sec=sec)
+            with open(log_path, "a", newline="") as f:
+                csv.writer(f).writerow([epoch, f"{train_loss:.5f}", f"{val_loss:.5f}", f"{val_acc:.5f}",
+                                        f"{val_f1:.5f}", f"{lr:.6g}", f"{sec:.1f}"])
+            tracker.log_epoch(step, row)
+            print(f"epoch {epoch}/{t['epochs']}  train_loss {train_loss:.4f}  val_loss {val_loss:.4f}  "
+                  f"val_acc {val_acc:.4f}  val_macro_f1 {val_f1:.4f}  ({sec:.0f}s)")
 
-        if val_f1 > best_f1:  # chọn checkpoint theo Macro-F1 trên val (ảnh gốc), không dùng test
-            best_f1 = val_f1
-            torch.save({"model": model.state_dict(), "cfg": cfg, "epoch": epoch, "val_macro_f1": val_f1}, best_path)
-        torch.save({"model": model.state_dict(), "optimizer": optimizer.state_dict(),
-                    "scheduler": scheduler.state_dict() if scheduler is not None else None,
-                    "scaler": scaler.state_dict(), "epoch": epoch, "best_f1": best_f1}, last_path)
+            if val_f1 > best_f1:  # chọn checkpoint theo Macro-F1 trên val (ảnh gốc), không dùng test
+                best_f1 = val_f1
+                torch.save({"model": model.state_dict(), "cfg": cfg, "epoch": epoch, "val_macro_f1": val_f1},
+                           best_path)
+            torch.save({"model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                        "scheduler": scheduler.state_dict() if scheduler is not None else None,
+                        "scaler": scaler.state_dict(), "epoch": epoch, "best_f1": best_f1, "step": step,
+                        "rng": rng_state()}, last_path)
 
-        if a.stop_after and epoch >= a.stop_after:
-            print(f"Dừng sau epoch {epoch} theo --stop_after")
-            break
+            if a.stop_after and epoch >= a.stop_after:
+                print(f"Dừng sau epoch {epoch} theo --stop_after")
+                break
+    except BaseException:  # lỗi hoặc Ctrl+C: đánh dấu run thất bại trên wandb rồi báo lỗi như bình thường
+        tracker.finish(best_f1, env["params"], failed=True)
+        raise
+    tracker.finish(best_f1, env["params"])
 
     print(f"Xong. best val_macro_f1 = {best_f1:.4f}. Kết quả ở {run_dir}")
     return run_dir

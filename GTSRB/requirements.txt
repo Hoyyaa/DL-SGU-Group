@@ -10,3 +10,5 @@ tqdm
 tensorboard
 pytest
 nbstripout
+wandb
+openpyxl

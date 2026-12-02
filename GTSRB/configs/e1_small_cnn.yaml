@@ -1,4 +1,7 @@
 _base_: base.yaml
-# E1 (CNN nhỏ) có thể dùng lr / weight_decay riêng, chọn từ lưới tuning; thêm vào đây: train: {lr: ..., weight_decay: ...}
+# E1 (CNN nhỏ) dùng lr / weight_decay riêng, chọn từ lưới tuning ngày 01/12/2026:
+# lr ∈ {1e-2, 3e-3, 1e-3, 3e-4} × wd ∈ {1e-4, 1e-2}, 10 epoch, seed 42, theo Macro-F1 val
+# (runs_tune/tune_e1_s42.csv). Tốt nhất: lr 1e-2, wd 1e-4, val Macro-F1 0.9005. lr tốt nhất nằm ở biên lưới.
 name: e1
 model: {name: small_cnn}
+train: {lr: 0.01, weight_decay: 0.0001}
