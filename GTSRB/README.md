@@ -57,9 +57,17 @@ python -m gtsrb.train --config configs/e1_small_cnn.yaml --seed 42 --out_dir /co
 # Colab ngắt giữa chừng: chạy lại đúng lệnh trên, thêm --resume
 ```
 
-Mỗi run ra `<out_dir>/<name>_s<seed>/` gồm `best.pt`, `last.pt`, `config.yaml`, `log.csv`, `env.json`.
+Mỗi run ra `<out_dir>/<name>_s<seed>/` gồm `best.pt`, `last.pt`, `config.yaml`, `log.csv`, `env.json`,
+`train.log` (bản chữ mọi thứ in ra màn hình, kể cả traceback khi lỗi; `--resume` ghi nối tiếp).
+`log.csv` có thêm `train_acc`, `train_macro_f1` ở cuối: tính trên các batch vừa học (đã augmentation), chỉ để xem
+khoảng cách train–val (overfit), không so trực tiếp với val. Run cũ (E1) không có hai cột này.
 Thư mục đã có kết quả sẽ không bị ghi đè (cần `--resume`, hoặc xóa thư mục nếu muốn chạy lại từ đầu).
 Sáu cấu hình thí nghiệm E1 đến E6 nằm trong `configs/`.
+
+```bash
+# tổng hợp mọi run trên VAL: epoch tốt nhất, Macro-F1, khoảng cách train–val, thời gian; mean ± std theo seed
+python -m gtsrb.summarize --runs runs --out results   # -> results/runs_summary.csv, results/exp_summary.csv
+```
 
 ## Theo dõi bằng Weights & Biases, tuning, file Excel quản lý
 
@@ -75,7 +83,8 @@ python -m gtsrb.tune --config configs/e2_resnet18.yaml --seed 42 --epochs 10 --o
 python -m gtsrb.report --runs runs --out docs/quan_ly_do_an.xlsx
 ```
 
-Với `--wandb`, mỗi epoch ghi `train/loss`, `val/loss`, `val/acc`, `val/macro_f1`, `lr`; cứ `wandb.log_every` bước
+Với `--wandb`, mỗi epoch ghi `train/loss`, `train/acc`, `train/macro_f1`, `val/loss`, `val/acc`, `val/macro_f1`,
+`gap/macro_f1` (train − val), `lr`; cứ `wandb.log_every` bước
 ghi chuẩn gradient toàn mạng (`grad/global_norm`), chuẩn gradient / trọng số và tỉ lệ grad/weight của từng khối
 (`grad_norm/*`, `weight_norm/*`, `grad_to_weight/*`); `wandb.watch` ghi histogram gradient và trọng số.
 So `grad_norm/*` theo độ sâu giữa E2 (ResNet-18) và E6 (Plain-18) để trả lời RQ2; lúc khởi tạo thì đo bằng
