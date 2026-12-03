@@ -1,0 +1,44 @@
+label,train,val,total,name
+0,180,30,210,Speed limit (20km/h)
+1,1770,450,2220,Speed limit (30km/h)
+2,1800,450,2250,Speed limit (50km/h)
+3,1140,270,1410,Speed limit (60km/h)
+4,1590,390,1980,Speed limit (70km/h)
+5,1500,360,1860,Speed limit (80km/h)
+6,330,90,420,End of speed limit (80km/h)
+7,1140,300,1440,Speed limit (100km/h)
+8,1140,270,1410,Speed limit (120km/h)
+9,1170,300,1470,No passing
+10,1620,390,2010,No passing for vehicles over 3.5 t
+11,1050,270,1320,Right-of-way at next intersection
+12,1680,420,2100,Priority road
+13,1740,420,2160,Yield
+14,630,150,780,Stop
+15,510,120,630,No vehicles
+16,330,90,420,Vehicles over 3.5 t prohibited
+17,900,210,1110,No entry
+18,960,240,1200,General caution
+19,180,30,210,Dangerous curve to the left
+20,300,60,360,Dangerous curve to the right
+21,270,60,330,Double curve
+22,300,90,390,Bumpy road
+23,420,90,510,Slippery road
+24,210,60,270,Road narrows on the right
+25,1200,300,1500,Road work
+26,480,120,600,Traffic signals
+27,180,60,240,Pedestrians
+28,420,120,540,Children crossing
+29,210,60,270,Bicycles crossing
+30,360,90,450,Beware of ice/snow
+31,630,150,780,Wild animals crossing
+32,180,60,240,End of all speed and passing limits
+33,539,150,689,Turn right ahead
+34,330,90,420,Turn left ahead
+35,960,240,1200,Ahead only
+36,300,90,390,Go straight or right
+37,180,30,210,Go straight or left
+38,1650,420,2070,Keep right
+39,240,60,300,Keep left
+40,300,60,360,Roundabout mandatory
+41,180,60,240,End of no passing
+42,180,60,240,End of no passing for vehicles over 3.5 t
