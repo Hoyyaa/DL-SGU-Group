@@ -56,7 +56,7 @@ Thư mục run: `<out_dir>/<name>_s<seed>/` (ví dụ `runs/e2_s42/`, `name` l�
 | `best.pt` | dict `{"model": state_dict, "cfg": ..., "epoch": ..., "val_macro_f1": ...}`; chọn theo Macro-F1 val trên ảnh gốc |
 | `last.pt` | trạng thái cuối mỗi epoch, để `--resume` |
 | `config.yaml` | config đã gộp, kèm seed |
-| `log.csv` | `epoch,train_loss,val_loss,val_acc,val_macro_f1,lr,sec` |
+| `log.csv` | `epoch,train_loss,val_loss,val_acc,val_macro_f1,lr,sec,train_acc,train_macro_f1` |
 | `env.json` | commit hash, phiên bản torch / CUDA, tên GPU, Python |
 
 Seed luôn lấy từ `--seed`, không ghi cứng trong YAML thí nghiệm. `best.pt` và `last.pt` không vào Git.
