@@ -1,0 +1,81 @@
+{
+  "overview": {
+    "Số ảnh (train + val)": 39209,
+    "Số lớp": 43,
+    "Số track": 1307,
+    "Ảnh train": 31379,
+    "Ảnh val": 7830,
+    "Track train": 1046,
+    "Track val": 261
+  },
+  "class": {
+    "max": 2250,
+    "min": 210,
+    "ratio_max_min": 10.71,
+    "n_classes_below_mean": 26
+  },
+  "track": {
+    "images_per_track": {
+      "min": 29.0,
+      "50%": 30.0,
+      "max": 30.0
+    },
+    "tracks_per_class": {
+      "min": 7.0,
+      "50%": 20.0,
+      "max": 75.0
+    },
+    "val_fraction_per_class": {
+      "min": 0.143,
+      "50%": 0.2,
+      "max": 0.25
+    }
+  },
+  "size": {
+    "roi_side_median": 33.5,
+    "share_roi_smaller_than_64": 0.866,
+    "roi_aspect_median": 1.0,
+    "roi_share_of_image_median": 0.603
+  },
+  "brightness": {
+    "percentiles": {
+      "1": 0.049,
+      "5": 0.083,
+      "25": 0.18,
+      "50": 0.3,
+      "75": 0.45,
+      "95": 0.683
+    },
+    "share_below_0.2": 0.289,
+    "share_original_darker_than_median_dark": {
+      "0.7": 0.311,
+      "0.55": 0.218,
+      "0.35": 0.101
+    }
+  },
+  "sharpness": {
+    "median_original": 0.00124,
+    "median_blurred": {
+      "1.0": 0.00039,
+      "1.5": 0.0002,
+      "2.5": 6e-05
+    },
+    "share_original_blurrier_than_median_blur": {
+      "1.0": 0.272,
+      "1.5": 0.168,
+      "2.5": 0.039
+    }
+  },
+  "norm_stats": {
+    "mean": [
+      0.3553611030650701,
+      0.31624964834683494,
+      0.3335080125606451
+    ],
+    "std": [
+      0.2716026480483806,
+      0.25587837881332476,
+      0.26553834631792966
+    ]
+  }
+}
