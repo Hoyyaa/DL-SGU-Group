@@ -11,11 +11,14 @@ aug:
   brightness_range: [0.5, 1.3]
   blur_sigma: [0.1, 1.5]
   p: 0.5
+# lr, weight_decay: tuning E2 (ResNet-18), 04/12/2026, seed 42, 10 epoch, chọn theo val Macro-F1:
+# lưới lr {3e-4, 1e-3, 3e-3} x wd {1e-4, 1e-2}; tốt nhất lr 1e-3, wd 1e-2 (0.98265), nằm giữa lưới lr.
+# Dùng chung cho E2-E6 (E6 không tuning riêng). E1 ghi đè lr/wd trong e1_small_cnn.yaml.
 train:
   epochs: 20
   batch_size: 64
   lr: 0.001
-  weight_decay: 0.0001
+  weight_decay: 0.01
   scheduler: cosine
   amp: true
   num_workers: 2
