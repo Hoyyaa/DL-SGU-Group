@@ -7,7 +7,7 @@
     # Colab ngắt giữa chừng: chạy lại ĐÚNG lệnh cũ, thêm --resume
     python -m gtsrb.train --config configs/e1_small_cnn.yaml --seed 42 --out_dir runs --resume
 
-Kết quả nằm trong <out_dir>/<name>_s<seed>/: best.pt, last.pt, config.yaml, log.csv, env.json
+Kết quả nằm trong <out_dir>/<name>_s<seed>/: best.pt, last.pt, config.yaml, log.csv, env.json, train.log
 (và wandb.json nếu bật --wandb). Chỉ dùng tập train và val. Tập test không được đụng tới ở đây.
 """
 import argparse
@@ -28,11 +28,12 @@ from sklearn.metrics import f1_score
 from gtsrb.data.dataset import build_dataloaders
 from gtsrb.models import build_model
 from gtsrb.utils.config import ROOT, load_config
-from gtsrb.utils.console import utf8_console
+from gtsrb.utils.console import tee_output, utf8_console
 from gtsrb.utils.seed import set_seed
 from gtsrb.utils.tracking import Tracker
 
-LOG_COLS = ["epoch", "train_loss", "val_loss", "val_acc", "val_macro_f1", "lr", "sec"]
+# train_acc, train_macro_f1 thêm vào cuối để code đọc theo tên cột cũ không bị ảnh hưởng
+LOG_COLS = ["epoch", "train_loss", "val_loss", "val_acc", "val_macro_f1", "lr", "sec", "train_acc", "train_macro_f1"]
 
 
 def env_info(model) -> dict:
@@ -70,15 +71,25 @@ def set_rng_state(s: dict) -> None:
         torch.cuda.set_rng_state_all([t.cpu() for t in s["cuda"]])
 
 
+def scores(labels: np.ndarray, preds: np.ndarray):
+    """(accuracy, Macro-F1)."""
+    return float((preds == labels).mean()), float(f1_score(labels, preds, average="macro", zero_division=0))
+
+
 def train_epoch(model, loader, optimizer, scaler, criterion, device, use_amp, tracker, step):
-    """Một epoch. Trả về (loss trung bình, số bước đã chạy tính từ đầu run)."""
+    """Một epoch. Trả về (loss, acc, Macro-F1 trung bình trên train, số bước đã chạy tính từ đầu run).
+
+    acc/F1 train tính trên chính các batch vừa học (ảnh đã augmentation, trọng số đổi dần trong epoch), nên chỉ
+    là số gần đúng, đủ để nhìn khoảng cách train–val (overfit), không dùng để so trực tiếp với val.
+    """
     model.train()
-    loss_sum, n = 0.0, 0
+    loss_sum, n, preds, labels = 0.0, 0, [], []
     for x, y in loader:
         x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast(device_type=device.type, enabled=use_amp):
-            loss = criterion(model(x), y)
+            out = model(x)
+            loss = criterion(out, y)
         if not torch.isfinite(loss):
             raise FloatingPointError(f"Loss = {loss.item()} ở bước {step}. Thử giảm lr hoặc tắt amp trong config.")
         scaler.scale(loss).backward()
@@ -90,7 +101,10 @@ def train_epoch(model, loader, optimizer, scaler, criterion, device, use_amp, tr
         scaler.update()
         loss_sum += loss.item() * len(y)
         n += len(y)
-    return loss_sum / n, step
+        preds.append(out.detach().argmax(1).cpu())
+        labels.append(y.cpu())
+    acc, macro_f1 = scores(torch.cat(labels).numpy(), torch.cat(preds).numpy())
+    return loss_sum / n, acc, macro_f1, step
 
 
 @torch.no_grad()
@@ -103,10 +117,8 @@ def validate(model, loader, criterion, device):
         loss_sum += criterion(out, y).item() * len(y)
         preds.append(out.argmax(1).cpu())
         labels.append(y.cpu())
-    preds, labels = torch.cat(preds).numpy(), torch.cat(labels).numpy()
-    acc = float((preds == labels).mean())
-    macro_f1 = float(f1_score(labels, preds, average="macro", zero_division=0))
-    return loss_sum / len(labels), acc, macro_f1
+    labels = torch.cat(labels).numpy()
+    return (loss_sum / len(labels), *scores(labels, torch.cat(preds).numpy()))
 
 
 def main(argv=None) -> Path:
@@ -124,15 +136,19 @@ def main(argv=None) -> Path:
     cfg = load_config(a.config, overrides={"seed": a.seed})  # seed luôn lấy từ --seed
     if a.fast:
         cfg["train"]["epochs"] = min(cfg["train"]["epochs"], 2)
-    t = cfg["train"]
     set_seed(a.seed)
 
     run_dir = Path(a.out_dir) / f"{cfg['name']}_s{a.seed}"
-    last_path, best_path, log_path = run_dir / "last.pt", run_dir / "best.pt", run_dir / "log.csv"
-    if last_path.exists() and not a.resume:
+    if (run_dir / "last.pt").exists() and not a.resume:
         raise SystemExit(f"{run_dir} đã có kết quả. Thêm --resume để chạy tiếp, hoặc xóa thư mục nếu muốn chạy lại từ đầu.")
     run_dir.mkdir(parents=True, exist_ok=True)
+    with tee_output(run_dir / "train.log"):  # bản chữ của mọi thứ in ra màn hình, kể cả lỗi
+        return _run(a, cfg, run_dir)
 
+
+def _run(a, cfg: dict, run_dir: Path) -> Path:
+    t = cfg["train"]
+    last_path, best_path, log_path = run_dir / "last.pt", run_dir / "best.pt", run_dir / "log.csv"
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_amp = bool(t.get("amp", False)) and device.type == "cuda"
     train_loader, val_loader = build_dataloaders(cfg, fast=a.fast)
@@ -165,27 +181,30 @@ def main(argv=None) -> Path:
     if not log_path.exists():
         with open(log_path, "w", newline="") as f:
             csv.writer(f).writerow(LOG_COLS)
+    with open(log_path, newline="") as f:  # resume run cũ (chưa có cột train_acc...): giữ nguyên tiêu đề cũ
+        log_cols = next(csv.reader(f))
 
     tracker = Tracker(cfg, run_dir, model, enabled=a.wandb)
     try:
         for epoch in range(start_epoch, t["epochs"] + 1):
             t0 = time.time()
             lr = optimizer.param_groups[0]["lr"]
-            train_loss, step = train_epoch(model, train_loader, optimizer, scaler, criterion, device, use_amp,
-                                           tracker, step)
+            train_loss, train_acc, train_f1, step = train_epoch(model, train_loader, optimizer, scaler, criterion,
+                                                                device, use_amp, tracker, step)
             val_loss, val_acc, val_f1 = validate(model, val_loader, criterion, device)
             if scheduler is not None:
                 scheduler.step()
             sec = time.time() - t0
 
             row = dict(epoch=epoch, train_loss=train_loss, val_loss=val_loss, val_acc=val_acc,
-                       val_macro_f1=val_f1, lr=lr, sec=sec)
+                       val_macro_f1=val_f1, lr=lr, sec=sec, train_acc=train_acc, train_macro_f1=train_f1)
+            fmt = {k: f"{v:.5f}" for k, v in row.items()}
+            fmt.update(epoch=epoch, lr=f"{lr:.6g}", sec=f"{sec:.1f}")
             with open(log_path, "a", newline="") as f:
-                csv.writer(f).writerow([epoch, f"{train_loss:.5f}", f"{val_loss:.5f}", f"{val_acc:.5f}",
-                                        f"{val_f1:.5f}", f"{lr:.6g}", f"{sec:.1f}"])
+                csv.DictWriter(f, log_cols, extrasaction="ignore").writerow(fmt)
             tracker.log_epoch(step, row)
-            print(f"epoch {epoch}/{t['epochs']}  train_loss {train_loss:.4f}  val_loss {val_loss:.4f}  "
-                  f"val_acc {val_acc:.4f}  val_macro_f1 {val_f1:.4f}  ({sec:.0f}s)")
+            print(f"epoch {epoch}/{t['epochs']}  train_loss {train_loss:.4f}  train_f1 {train_f1:.4f}  "
+                  f"val_loss {val_loss:.4f}  val_acc {val_acc:.4f}  val_macro_f1 {val_f1:.4f}  ({sec:.0f}s)")
 
             if val_f1 > best_f1:  # chọn checkpoint theo Macro-F1 trên val (ảnh gốc), không dùng test
                 best_f1 = val_f1

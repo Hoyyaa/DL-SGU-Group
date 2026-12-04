@@ -1,7 +1,7 @@
 """Theo dõi huấn luyện bằng Weights & Biases (wandb). Bật bằng `python -m gtsrb.train ... --wandb`.
 
 Ghi lên wandb:
-- mỗi epoch: train_loss, val_loss, val_acc, val_macro_f1, lr (trục x là epoch);
+- mỗi epoch: loss/acc/Macro-F1 của train và val, khoảng cách train−val (gap/), lr (trục x là epoch);
 - mỗi `log_every` bước: loss, lr, AMP scale, chuẩn gradient toàn mạng và từng khối,
   chuẩn trọng số từng khối, tỉ lệ grad/weight (thấy được gradient biến mất / bùng nổ theo độ sâu);
 - `wandb.watch`: histogram trọng số và gradient của mọi lớp mỗi `watch_freq` bước.
@@ -71,7 +71,7 @@ class Tracker:
         )
         id_file.write_text(json.dumps({"id": self.run.id, "url": self.run.url}, indent=2))
         self.run.define_metric("epoch")
-        for prefix in ("train/*", "val/*", "lr"):
+        for prefix in ("train/*", "val/*", "gap/*", "lr"):
             self.run.define_metric(prefix, step_metric="epoch")
         self.run.watch(model, log="all", log_freq=int(w.get("watch_freq", 200)))
 
@@ -91,7 +91,9 @@ class Tracker:
         if self.run is not None:
             self.run.log({"epoch": row["epoch"], "lr": row["lr"], "train/loss": row["train_loss"],
                           "val/loss": row["val_loss"], "val/acc": row["val_acc"],
-                          "val/macro_f1": row["val_macro_f1"], "train/epoch_sec": row["sec"]}, step=step)
+                          "val/macro_f1": row["val_macro_f1"], "train/epoch_sec": row["sec"],
+                          "train/acc": row["train_acc"], "train/macro_f1": row["train_macro_f1"],
+                          "gap/macro_f1": row["train_macro_f1"] - row["val_macro_f1"]}, step=step)
 
     def finish(self, best_f1: float, params: int, failed: bool = False):
         if self.run is not None:

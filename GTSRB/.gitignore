@@ -11,3 +11,5 @@ __pycache__/
 /*.png
 /runs_tune/
 wandb/
+docs/quan_ly_do_an.xlsx
+docs/samples/
