@@ -69,6 +69,18 @@ Sáu cấu hình thí nghiệm E1 đến E6 nằm trong `configs/`.
 python -m gtsrb.summarize --runs runs --out results   # -> results/runs_summary.csv, results/exp_summary.csv
 ```
 
+## Chấm điểm trên tập test (chỉ sau tag `exp-v1`)
+
+```bash
+python -m gtsrb.data.cache --test_dir data/raw/Test --test_csv data/raw/Test.csv   # một lần
+python -m gtsrb.evaluate --run runs/e2_s42 runs/e2_s43 runs/e2_s44 --conditions orig,dark,blur
+```
+
+Nạp `best.pt` (đã chọn theo val), chấm ở ảnh gốc, tối 0,70 / 0,55 / 0,35 và mờ σ 1,0 / 1,5 / 2,5
+(`gtsrb.data.corruptions`). Ghi `results/eval/<name>_s<seed>.csv` và một dòng vào `results/efficiency.csv`
+(params, latency ms/ảnh với batch 1). Run `--fast` bị từ chối; run `git_dirty` được cảnh báo.
+Không dùng điểm test để chọn lr, epoch hay mô hình.
+
 ## Theo dõi bằng Weights & Biases, tuning, file Excel quản lý
 
 ```bash
