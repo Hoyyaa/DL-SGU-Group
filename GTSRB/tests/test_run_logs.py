@@ -66,3 +66,15 @@ def test_resume_keeps_old_log_header(tmp_path):
     main(args + ["--resume"])
     log = pd.read_csv(run / "log.csv")
     assert list(log.columns) == list(old.columns) and list(log["epoch"]) == [1, 2]
+
+
+def test_tee_writes_each_line_immediately_without_ansi(tmp_path):
+    """Tiến trình bị tắt ngang vẫn còn log: mỗi dòng phải nằm trên đĩa ngay, không đợi đóng file."""
+    from gtsrb.utils.console import tee_output
+
+    p = tmp_path / "t.log"
+    with tee_output(p):
+        print("\x1b[34mwandb\x1b[0m: hi")
+        print("epoch 1/10")
+        on_disk = p.read_text(encoding="utf-8").splitlines()
+    assert on_disk[-2:] == ["wandb: hi", "epoch 1/10"]
