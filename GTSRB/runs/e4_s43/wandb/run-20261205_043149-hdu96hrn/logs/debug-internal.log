@@ -1,3 +1,0 @@
-{"time":"2026-12-05T04:31:49.896790958Z","level":"INFO","msg":"wandb-core"}
-{"time":"2026-12-05T04:31:49.89767341Z","level":"INFO","msg":"stream: starting","core version":"0.28.1"}
-{"time":"2026-12-05T04:31:50.009361848Z","level":"INFO","msg":"stream: created new stream","id":"hdu96hrn"}
