@@ -70,6 +70,13 @@ def test_evaluate_writes_contract_csvs(tmp_path):
     assert eff.loc[0, "params"] == json.loads((run / "env.json").read_text())["params"]
     assert eff.loc[0, "latency_ms"] > 0 and eff.loc[0, "device"] == "cpu"
 
+    with np.load(out / "eval" / "preds" / "t1_s7.npz") as z:      # dự đoán từng ảnh cho gtsrb.compare
+        assert sorted(z.files) == sorted(["y", "orig_-", "dark_0.70", "dark_0.55", "dark_0.35",
+                                          "blur_1.0", "blur_1.5", "blur_2.5"])
+        assert len(z["orig_-"]) == len(z["y"]) == 20
+        acc = (z["orig_-"] == z["y"]).mean()
+    assert np.isclose(acc, df.loc[0, "acc"], atol=1e-5)
+
 
 def test_evaluate_refuses_fast_run(tmp_path):
     from gtsrb.evaluate import main

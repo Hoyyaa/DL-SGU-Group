@@ -8,7 +8,9 @@ Cần cache test trước (một lần):
 
 Ghi:
 - results/eval/<name>_s<seed>.csv: exp, seed, condition, level, macro_f1, acc (mỗi run một file, chạy lại thì ghi đè);
-- results/efficiency.csv: exp, seed, params, latency_ms, device (mỗi run một dòng, chạy lại thì thay dòng cũ).
+- results/efficiency.csv: exp, seed, params, latency_ms, device (mỗi run một dòng, chạy lại thì thay dòng cũ);
+- results/eval/preds/<name>_s<seed>.npz: nhãn thật "y" và nhãn dự đoán từng ảnh cho mỗi điều kiện
+  (khóa "orig_-", "dark_0.70", ..., "blur_2.5"), dùng cho gtsrb.compare. Không vào Git.
 
 Đây là file DUY NHẤT được đọc tập test, và chỉ sau khi đã gắn tag exp-v1. Dùng checkpoint best.pt
 (đã chọn theo val). Không dùng kết quả ở đây để chọn lr, epoch hay mô hình.
@@ -31,6 +33,11 @@ from gtsrb.utils.console import utf8_console
 
 EVAL_COLS = ["exp", "seed", "condition", "level", "macro_f1", "acc"]
 EFF_COLS = ["exp", "seed", "params", "latency_ms", "device"]
+
+
+def pred_key(condition: str, level: str) -> str:
+    """Tên mảng trong results/eval/preds/<name>_s<seed>.npz, ví dụ "orig_-", "dark_0.35"."""
+    return f"{condition}_{level}"
 
 
 def require_tag(tag: str = "exp-v1") -> None:
@@ -98,16 +105,20 @@ def evaluate_run(run_dir: Path, conditions, out_dir: Path, device, latency_runs:
     x, y = load_test(cfg)
     exp, seed = cfg["name"], int(cfg["seed"])
 
-    rows = []
+    rows, preds = [], {"y": y.astype(np.int16)}
     for cond in conditions:
         for level in CONDITIONS[cond]:
-            acc, f1 = scores(y, predict(model, x, cond, level, device))
+            p = predict(model, x, cond, level, device)
+            preds[pred_key(cond, level_str(cond, level))] = p.astype(np.int16)
+            acc, f1 = scores(y, p)
             rows.append(dict(exp=exp, seed=seed, condition=cond, level=level_str(cond, level),
                              macro_f1=round(f1, 5), acc=round(acc, 5)))
             print(f"{run_dir.name}  {cond:5s} {level_str(cond, level):>4s}  macro_f1 {f1:.4f}  acc {acc:.4f}")
     df = pd.DataFrame(rows, columns=EVAL_COLS)
-    (out_dir / "eval").mkdir(parents=True, exist_ok=True)
+    (out_dir / "eval" / "preds").mkdir(parents=True, exist_ok=True)
     df.to_csv(out_dir / "eval" / f"{exp}_s{seed}.csv", index=False)
+    # nhãn dự đoán từng ảnh test, cho so sánh ghép cặp (gtsrb.compare); .npz không vào Git, chép lên Drive
+    np.savez_compressed(out_dir / "eval" / "preds" / f"{exp}_s{seed}.npz", **preds)
 
     eff_path = out_dir / "efficiency.csv"
     eff = pd.read_csv(eff_path) if eff_path.exists() else pd.DataFrame(columns=EFF_COLS)
