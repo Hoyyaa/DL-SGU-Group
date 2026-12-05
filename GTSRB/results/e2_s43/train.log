@@ -1,0 +1,144 @@
+
+===== 2026-12-04 14:52:36  D:\Documents\Deep learning\Group\DL-SGU-Group\GTSRB\src\gtsrb\train.py --config configs/e2_resnet18.yaml --seed 43 --out_dir runs --wandb
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from C:\Users\MY PC\_netrc.
+wandb: Currently logged in as: lethanhnhan250805 (lethanhnhan250805-sai-gon-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: ⢿ Waiting for wandb.init()...
+mwandb: ⣻ Waiting for wandb.init()...
+mwandb: ⣽ Waiting for wandb.init()...
+mwandb: ⣾ Waiting for wandb.init()...
+mwandb: ⣷ setting up run vanxfvb3 (0.5s)
+mwandb: ⣯ setting up run vanxfvb3 (0.5s)
+mwandb: ⣟ setting up run vanxfvb3 (0.5s)
+mwandb: ⡿ setting up run vanxfvb3 (0.5s)
+mwandb: ⢿ setting up run vanxfvb3 (0.5s)
+mwandb: Tracking run with wandb version 0.31.2
+wandb: Run data is saved locally in runs\e2_s43\wandb\run-20261204_145244-vanxfvb3
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run e2_s43
+wandb:  View project at https://forge.coreweave.com/wandb/lethanhnhan250805-sai-gon-university/gtsrb
+wandb:  View run at https://forge.coreweave.com/wandb/lethanhnhan250805-sai-gon-university/gtsrb/runs/vanxfvb3
+epoch 1/20  train_loss 1.2624  train_f1 0.5422  val_loss 0.1536  val_acc 0.9577  val_macro_f1 0.9416  (252s)
+epoch 2/20  train_loss 0.0834  train_f1 0.9670  val_loss 0.1598  val_acc 0.9626  val_macro_f1 0.9472  (251s)
+epoch 3/20  train_loss 0.0441  train_f1 0.9844  val_loss 0.1812  val_acc 0.9545  val_macro_f1 0.9277  (251s)
+epoch 4/20  train_loss 0.0385  train_f1 0.9866  val_loss 0.0807  val_acc 0.9773  val_macro_f1 0.9686  (252s)
+epoch 5/20  train_loss 0.0267  train_f1 0.9907  val_loss 0.1400  val_acc 0.9649  val_macro_f1 0.9553  (251s)
+epoch 6/20  train_loss 0.0244  train_f1 0.9911  val_loss 0.0722  val_acc 0.9821  val_macro_f1 0.9700  (251s)
+epoch 7/20  train_loss 0.0139  train_f1 0.9951  val_loss 0.0673  val_acc 0.9835  val_macro_f1 0.9675  (251s)
+epoch 8/20  train_loss 0.0161  train_f1 0.9940  val_loss 0.1344  val_acc 0.9755  val_macro_f1 0.9399  (251s)
+epoch 9/20  train_loss 0.0163  train_f1 0.9943  val_loss 0.0552  val_acc 0.9890  val_macro_f1 0.9811  (251s)
+epoch 10/20  train_loss 0.0091  train_f1 0.9965  val_loss 0.0356  val_acc 0.9909  val_macro_f1 0.9865  (251s)
+epoch 11/20  train_loss 0.0074  train_f1 0.9977  val_loss 0.0480  val_acc 0.9870  val_macro_f1 0.9791  (251s)
+epoch 12/20  train_loss 0.0045  train_f1 0.9989  val_loss 0.0385  val_acc 0.9913  val_macro_f1 0.9853  (251s)
+epoch 13/20  train_loss 0.0025  train_f1 0.9994  val_loss 0.0367  val_acc 0.9900  val_macro_f1 0.9823  (251s)
+epoch 14/20  train_loss 0.0032  train_f1 0.9992  val_loss 0.0394  val_acc 0.9885  val_macro_f1 0.9799  (251s)
+epoch 15/20  train_loss 0.0030  train_f1 0.9994  val_loss 0.0663  val_acc 0.9886  val_macro_f1 0.9779  (251s)
+epoch 16/20  train_loss 0.0009  train_f1 0.9997  val_loss 0.0567  val_acc 0.9888  val_macro_f1 0.9780  (251s)
+epoch 17/20  train_loss 0.0015  train_f1 0.9998  val_loss 0.0533  val_acc 0.9890  val_macro_f1 0.9783  (251s)
+epoch 18/20  train_loss 0.0004  train_f1 1.0000  val_loss 0.0495  val_acc 0.9903  val_macro_f1 0.9820  (251s)
+epoch 19/20  train_loss 0.0004  train_f1 0.9999  val_loss 0.0594  val_acc 0.9891  val_macro_f1 0.9787  (251s)
+epoch 20/20  train_loss 0.0005  train_f1 1.0000  val_loss 0.0561  val_acc 0.9891  val_macro_f1 0.9786  (251s)
+wandb: ⢿ updating run metadata (0.0s)
+mwandb: ⣻ updating run metadata (0.0s)
+mwandb: ⣽ updating run metadata (0.0s)
+mwandb: ⣾ updating run metadata (0.0s)
+mwandb: ⣷ updating run metadata (0.5s)
+mwandb: ⣯ updating run metadata (0.5s)
+mwandb: ⣟ updating run metadata (0.5s)
+mwandb: ⡿ updating run metadata (0.5s)
+mwandb: ⢿ updating run metadata (0.5s)
+mwandb: ⣻ updating run metadata (1.0s)
+wandb: ⣻ uploading history steps 214-215, summary, console lines 19-19 (0.4s)
+mmwandb: ⣽ updating run metadata (1.0s)
+wandb: ⣽ uploading history steps 214-215, summary, console lines 19-19 (0.4s)
+mmwandb: ⣾ updating run metadata (1.0s)
+wandb: ⣾ uploading history steps 214-215, summary, console lines 19-19 (0.4s)
+mmwandb: ⣷ updating run metadata (1.0s)
+wandb: ⣷ uploading history steps 214-215, summary, console lines 19-19 (0.4s)
+mmwandb: ⣯ updating run metadata (1.5s)
+mwandb: ⣟ updating run metadata (1.5s)
+mwandb: ⡿ updating run metadata (1.5s)
+mwandb: ⢿ updating run metadata (1.5s)
+mwandb: ⣻ updating run metadata (1.5s)
+mwandb: ⣽ updating run metadata (2.0s)
+mwandb: ⣾ updating run metadata (2.0s)
+mwandb: ⣷ updating run metadata (2.0s)
+mwandb: ⣯ updating run metadata (2.0s)
+mwandb: ⣟ updating run metadata (2.0s)
+mwandb: ⡿ updating run metadata (2.5s)
+mwandb: ⢿ updating run metadata (2.5s)
+mwandb: ⣻ updating run metadata (2.5s)
+mwandb: ⣽ updating run metadata (2.5s)
+mwandb: ⣾ updating run metadata (3.0s)
+mwandb: ⣷ updating run metadata (3.0s)
+mwandb: ⣯ updating run metadata (3.0s)
+mwandb: ⣟ updating run metadata (3.0s)
+mwandb: ⡿ updating run metadata (3.0s)
+mwandb: ⢿ updating run metadata (3.5s)
+mwandb: ⣻ updating run metadata (3.5s)
+mwandb: ⣽ updating run metadata (3.5s)
+mwandb: ⣾ updating run metadata (3.5s)
+mwandb: ⣷ updating run metadata (3.5s)
+mwandb: ⣯ uploading output.log 0B/2.1KB (0.1s)
+wandb: ⣯ uploading wandb-summary.json 0B/191.1KB (0.1s)
+wandb: ⣯ uploading config.yaml 0B/3.5KB (0.1s)
+mmmwandb: ⣟ uploading output.log 0B/2.1KB (0.1s)
+wandb: ⣟ uploading wandb-summary.json 0B/191.1KB (0.1s)
+wandb: ⣟ uploading config.yaml 0B/3.5KB (0.1s)
+mmmwandb: ⡿ uploading output.log 0B/2.1KB (0.1s)
+wandb: ⡿ uploading wandb-summary.json 0B/191.1KB (0.1s)
+wandb: ⡿ uploading config.yaml 0B/3.5KB (0.1s)
+mmmwandb: ⢿ uploading output.log 0B/2.1KB (0.1s)
+wandb: ⢿ uploading wandb-summary.json 0B/191.1KB (0.1s)
+wandb: ⢿ uploading config.yaml 0B/3.5KB (0.1s)
+mmmwandb: ⣻ uploading output.log 0B/2.1KB (0.1s)
+wandb: ⣻ uploading wandb-summary.json 0B/191.1KB (0.1s)
+wandb: ⣻ uploading config.yaml 0B/3.5KB (0.1s)
+mmmwandb: ⣽ uploading output.log 2.1KB/2.1KB (0.6s)
+wandb: ⣽ uploading wandb-summary.json 191.1KB/191.1KB (0.6s)
+wandb: ⣽ uploading config.yaml 3.5KB/3.5KB (0.6s)
+mmmwandb: ⣾ uploading output.log 2.1KB/2.1KB (0.6s)
+wandb: ⣾ uploading wandb-summary.json 191.1KB/191.1KB (0.6s)
+wandb: ⣾ uploading config.yaml 3.5KB/3.5KB (0.6s)
+mmmwandb: ⣷ uploading output.log 2.1KB/2.1KB (0.6s)
+wandb: ⣷ uploading wandb-summary.json 191.1KB/191.1KB (0.6s)
+wandb: ⣷ uploading config.yaml 3.5KB/3.5KB (0.6s)
+mmmwandb: ⣯ uploading output.log 2.1KB/2.1KB (0.6s)
+wandb: ⣯ uploading wandb-summary.json 191.1KB/191.1KB (0.6s)
+wandb: ⣯ uploading config.yaml 3.5KB/3.5KB (0.6s)
+mmmwandb: ⣟ uploading wandb-summary.json 191.1KB/191.1KB (1.1s)
+mwandb: ⡿ uploading wandb-summary.json 191.1KB/191.1KB (1.1s)
+mwandb: ⢿ uploading wandb-summary.json 191.1KB/191.1KB (1.1s)
+mwandb: ⣻ uploading wandb-summary.json 191.1KB/191.1KB (1.1s)
+mwandb: ⣽ uploading wandb-summary.json 191.1KB/191.1KB (1.1s)
+mwandb: 
+wandb: Run history:
+wandb:                    epoch ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██
+wandb:             gap/macro_f1 ▁▇█▇█▇██▇▇▇▇▇▇▇▇▇▇▇▇
+wandb:         grad/global_norm ▆██▂▄▂▂▃▄▂▁▁▁▁▁▁▂▁▂▁▁▁▂▁▁▁▂▁▁▁▁▁▁▁▁▂▁▁▁▁
+wandb:     grad_norm/net.head.2 ▇█▅▂▃▂▁▂▂▂▁▁▁▂▂▂▂▁▁▂▁▁▂▁▁▁▁▁▂▁▁▁▁▁▁▁▁▁▁▁
+wandb: grad_norm/net.layers.0.0 █▅▂▅▃▂▃▂▁▁▁▁▂▁▂▂▁▁▁▂▁▁▁▂▂▁▁▁▁▁▁▁▁▁▂▁▁▁▁▁
+wandb: grad_norm/net.layers.0.1 ▆█▅▅▄▃▃▁▂▁▃▁▁▂▁▁▁▁▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁
+wandb: grad_norm/net.layers.1.0 ██▃▆▅▂▂▄▃▂▁▃▁▂▂▃▁▁▃▁▁▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁
+wandb: grad_norm/net.layers.1.1 ▇█▇▆▂▄▆▂▃▃▃▂▄▃▂▄▃▁▅▁▁▁▁▁▁▁▅▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb: grad_norm/net.layers.2.0 ██▆▇▅▅▂▄▄▂▃▂▄▃▃▂▁▂▁▂▁▁▅▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁
+wandb: grad_norm/net.layers.2.1 ▄█▃█▃▅▅▄▂▃▃▂▅▃▂▁▁▅▃▁▁▁▁▁▂▁▁▁▁▁▁▁▁▃▁▁▁▁▁▁
+wandb:                      +37 ...
+wandb: 
+wandb: Run summary:
+wandb:        best_val_macro_f1 0.98655
+wandb:                    epoch 20
+wandb:             gap/macro_f1 0.0214
+wandb:         grad/global_norm 0.00044
+wandb:     grad_norm/net.head.2 0.00028
+wandb: grad_norm/net.layers.0.0 8e-05
+wandb: grad_norm/net.layers.0.1 5e-05
+wandb: grad_norm/net.layers.1.0 6e-05
+wandb: grad_norm/net.layers.1.1 6e-05
+wandb: grad_norm/net.layers.2.0 7e-05
+wandb:                      +39 ...
+wandb: 
+wandb:  View run e2_s43 at: https://forge.coreweave.com/wandb/lethanhnhan250805-sai-gon-university/gtsrb/runs/vanxfvb3
+wandb:  View project at: https://forge.coreweave.com/wandb/lethanhnhan250805-sai-gon-university/gtsrb
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: runs\e2_s43\wandb\run-20261204_145244-vanxfvb3\logs
+Xong. best val_macro_f1 = 0.9865. Kết quả ở runs\e2_s43
