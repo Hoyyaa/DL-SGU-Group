@@ -13,3 +13,5 @@ __pycache__/
 wandb/
 docs/quan_ly_do_an.xlsx
 docs/samples/
+.env
+.env.*
