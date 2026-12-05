@@ -1,2 +1,0 @@
-exp_id,ngày,người chạy,file config,seed,git_commit,git_dirty,trạng thái,val_macro_f1,test_macro_f1,params,thời gian huấn luyện (phút),latency_ms,GPU,link Drive,ghi chú
-e1_s42,2026-11-27,A,configs/e1_small_cnn.yaml,42,069ab6f,True,xong,0.7745,,99019,38.0,,cpu,/home/dhai/projects/DL-SGU-Group/GTSRB/runs/e1_s42,
