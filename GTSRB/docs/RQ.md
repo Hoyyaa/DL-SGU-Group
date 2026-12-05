@@ -68,8 +68,7 @@ Phần mô tả thêm, không dùng quy tắc ở mục 3:
   khi huấn luyện" (mô tả).
 - **RQ3:** điểm từng mức tối / mờ (biểu đồ Macro-F1 theo mức), ma trận nhầm lẫn ở mức nặng nhất.
 
-## 5. Hạn chế đã biết (ghi vào báo cáo)
-
+## 5. Hạn chế đã biết 
 - **Khác phần cứng khi huấn luyện:** E1, E2, E3 chạy trên GTX 1650 (máy A); E4, E5, E6 chạy trên Tesla T4 (Colab),
   Python 3.13, CUDA 13.0. Cùng code, cùng seed nhưng khác GPU / phiên bản thư viện thì kết quả không giống hệt nhau.
   Vì vậy RQ2, RQ3b, RQ3c (E2 so với run trên T4) lẫn thêm ảnh hưởng phần cứng; RQ1 và RQ3a cùng phần cứng.
@@ -79,12 +78,6 @@ Phần mô tả thêm, không dùng quy tắc ở mục 3:
 - Làm tối / mờ là biến đổi tổng hợp, không thay được ảnh tối / mờ thật.
 - 3 seed là ít; điều kiện 1 (cùng dấu cả 3 cặp) bù một phần.
 
-## 6. Duyệt
 
-| Thành viên | Đồng ý (ngày) |
-| --- | --- |
-| A | |
-| B | |
-| C | |
 
 Chỉ chạy `gtsrb.evaluate` trên tập test sau khi cả ba đã điền ô trên và file này đã merge vào `main`.

@@ -6,7 +6,7 @@ và xem augmentation độ sáng / làm mờ có giúp mô hình bền hơn vớ
 - Chỉ số chính: **Macro-F1** (trung bình 3 seed: 42, 43, 44).
 - Kế hoạch đầy đủ: mục 1–9 trong tài liệu kế hoạch của nhóm. Hợp đồng code: [docs/CONTRACTS.md](docs/CONTRACTS.md).
 - Việc cần làm và ai làm: [docs/TASKS.md](docs/TASKS.md). Quy tắc cho AI trợ lý: [AGENTS.md](AGENTS.md).
-- Câu hỏi nghiên cứu và tiêu chí kết luận (chốt trước khi chấm test): [docs/RQ.md](docs/RQ.md).
+- Câu hỏi nghiên cứu và tiêu chí kết luận: [docs/RQ.md](docs/RQ.md).
 
 ## Dữ liệu và mô hình đã huấn luyện (Google Drive)
 
@@ -80,11 +80,11 @@ GTSRB/
 ├── data/               raw/ processed/ (không vào Git); splits/ (vào Git)
 ├── docs/               CONTRACTS.md, TASKS.md
 ├── src/gtsrb/
-│   ├── data/           make_split.py, cache.py, dataset.py, corruptions.py (C)
-│   ├── models/         __init__.py (Classifier, build_model, NETS), small_cnn.py (A); resnet18.py, plain18.py (B)
+│   ├── data/           make_split.py, cache.py, dataset.py, corruptions.py 
+│   ├── models/         __init__.py (Classifier, build_model, NETS), small_cnn.py ; resnet18.py, plain18.py 
 │   ├── utils/          config.py (load_config, ROOT), seed.py (set_seed)
-│   ├── train.py        huấn luyện (A)
-│   └── evaluate.py     chấm test theo điều kiện orig / dark / blur (C)
+│   ├── train.py        huấn luyện 
+│   └── evaluate.py     chấm test theo điều kiện orig / dark / blur 
 ├── tests/              pytest; test_contracts.py là "đặc tả chạy được"
 └── notebooks/          00 đến 06, mỗi notebook một người phụ trách
 ```
@@ -158,43 +158,12 @@ các chỉ số `grad_norm/*` thì đã chia lại về gradient thật.
 ## Quản lý thí nghiệm
 
 - **Kết quả:** thư mục Google Drive chung ([link](https://drive.google.com/drive/folders/15tskf0KqV3uOdiol8SVzw58aOmmRQ3S_?usp=drive_link)). Checkpoint `.pt` chỉ để trên Drive, không vào Git; trong Git chỉ có log ở `results/<exp>_s<seed>/`.
-- **Nhật ký:** một Google Sheet, mỗi lần chạy một dòng (cột ở mục 6 của `docs/CONTRACTS.md`). Người chạy tự ghi dòng của mình ngay sau khi run xong.
+- **Nhật ký:** [Google Sheet nhật ký của nhóm](https://docs.google.com/spreadsheets/d/1t4_F6lvIhWVvaiIDHhrGUbm_7eoYaDa0uASDpo6F24M/edit?gid=1909478080#gid=1909478080):
+  phân công, nhật ký huấn luyện (mỗi run một dòng, cột ở mục 6 của `docs/CONTRACTS.md`), tổng hợp theo thí nghiệm,
+  sự cố và cách xử lý. Người chạy tự ghi dòng của mình ngay sau khi run xong.
 - Cột Macro-F1 test chỉ được điền sau khi đã gắn tag `exp-v1`.
 
-## Trạng thái
 
-| Phần | Người phụ trách | Trạng thái |
-| --- | --- | --- |
-| Khung repo, config, seed | A | xong |
-| Chia tập, cache train và test, norm_stats, dataset | A | xong, đã chạy thử với PyTorch |
-| `models/__init__.py` (Classifier, build_model), `small_cnn.py`, `train.py`, configs E1–E6 | A | xong |
-| `resnet18.py`, `plain18.py`, `gradflow.py`, tuning E2, tag `exp-v1` | B | xong |
-| `corruptions.py`, `evaluate.py` (kèm params và latency) | C | xong |
-| Huấn luyện E1–E6 × 3 seed (log trong `results/<exp>_s<seed>/`) | cả nhóm | xong |
-| Tiêu chí RQ (`docs/RQ.md`), `compare.py` | A | chờ cả nhóm duyệt |
-| Chấm test 18 run, `results/rq_compare.csv` | C | chưa làm (sau khi duyệt RQ) |
-| Thư mục Drive chung (data, checkpoint 18 run) | A | xong |
-| Google Sheet nhật ký (hiện dùng file Excel của nhóm trưởng) | C | chưa làm |
-| Notebook 01 (EDA) | A | xong |
-| Notebook 00, 03, 04, 05, demo, slide, báo cáo | cả nhóm | chưa làm |
-
-Cập nhật bảng này mỗi khi merge một PR.
-
-### Đối chiếu với yêu cầu nộp bài
-
-| Yêu cầu | Ở đâu | Trạng thái |
-| --- | --- | --- |
-| Mã nguồn PyTorch: tiền xử lý, huấn luyện, đánh giá, cấu hình | `src/gtsrb/data/`, `train.py`, `evaluate.py`, `compare.py`, `configs/` | xong |
-| Suy luận (inference) trên ảnh mới | chưa có script riêng (dự kiến `gtsrb.predict` hoặc demo Gradio) | chưa làm |
-| Dataset / đường dẫn, mô tả tổ chức và xử lý dữ liệu | link Drive ở trên; mục "Chuẩn bị dữ liệu"; `notebooks/01_eda.ipynb` | xong |
-| Checkpoint và hướng dẫn tái lập | link Drive; mục "Tái lập nhanh" | xong |
-| Bảng so sánh, ablation, biểu đồ loss/metric, phân tích lỗi | `results/`, notebook 03, 04, 05 | chờ chấm test |
-| Notebook, README, requirements.txt | `notebooks/`, file này, `requirements.txt` | một phần |
-| Báo cáo, slide, poster | báo cáo LaTeX (ngoài repo) | chưa xong |
-| Video demo, ứng dụng Gradio | | chưa làm |
-| Bảng thành viên: họ tên, MSSV, vai trò, tỷ lệ đóng góp (tổng 100%) | báo cáo, phụ lục | chưa làm |
-
-Khi nộp: mở quyền xem thư mục Drive cho giảng viên (hoặc "Bất kỳ ai có đường liên kết").
 
 ## Quy ước làm việc
 
