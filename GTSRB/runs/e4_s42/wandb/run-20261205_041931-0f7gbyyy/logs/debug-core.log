@@ -1,0 +1,32 @@
+{"time":"2026-12-05T04:13:52.283252602Z","level":"INFO","msg":"main: starting server","port-filename":"/tmp/tmp12pi1n4d/port-710.txt","pid":710,"detached":false,"idle-timeout":600000000000,"log-level":0,"disable-analytics":false,"shutdown-on-parent-exit":false,"enable-dcgm-profiling":false}
+{"time":"2026-12-05T04:13:52.286891683Z","level":"INFO","msg":"server: accepting connections","addr":{"Name":"/tmp/wandb-710-6995-1505399241/socket","Net":"unix"}}
+{"time":"2026-12-05T04:13:52.287075648Z","level":"INFO","msg":"server: will exit if parent process dies","ppid":710}
+{"time":"2026-12-05T04:13:52.464769729Z","level":"INFO","msg":"connection: ManageConnectionData: new connection created","id":"1(@)"}
+{"time":"2026-12-05T04:18:49.992490099Z","level":"INFO","msg":"connection: ManageConnectionData: new connection created","id":"2(@)"}
+{"time":"2026-12-05T04:18:50.530843859Z","level":"INFO","msg":"handleInformInit: received","streamId":"hdu96hrn","id":"2(@)"}
+{"time":"2026-12-05T04:18:50.656372002Z","level":"INFO","msg":"handleInformInit: stream started","streamId":"hdu96hrn","id":"2(@)"}
+{"time":"2026-12-05T04:18:56.867844277Z","level":"INFO","msg":"connection: cancelling request","id":"2(@)","requestId":"24pck8ugxqqp"}
+{"time":"2026-12-05T04:19:18.129535344Z","level":"INFO","msg":"connection: cancelling request","id":"2(@)","requestId":"24pck8ugxqqp"}
+{"time":"2026-12-05T04:19:21.01205051Z","level":"INFO","msg":"connection: closing","id":"2(@)"}
+{"time":"2026-12-05T04:19:21.012116875Z","level":"INFO","msg":"connection: closed successfully","id":"2(@)"}
+{"time":"2026-12-05T04:19:21.012129168Z","level":"INFO","msg":"processOutgoingData: finished","id":"2(@)"}
+{"time":"2026-12-05T04:19:21.012136453Z","level":"INFO","msg":"connection: ManageConnectionData: connection closed","id":"2(@)"}
+{"time":"2026-12-05T04:19:30.733247672Z","level":"INFO","msg":"connection: ManageConnectionData: new connection created","id":"3(@)"}
+{"time":"2026-12-05T04:19:31.306761104Z","level":"INFO","msg":"handleInformInit: received","streamId":"0f7gbyyy","id":"3(@)"}
+{"time":"2026-12-05T04:19:31.429555765Z","level":"INFO","msg":"handleInformInit: stream started","streamId":"0f7gbyyy","id":"3(@)"}
+{"time":"2026-12-05T04:19:37.609437145Z","level":"INFO","msg":"connection: cancelling request","id":"3(@)","requestId":"rrozetu9zgu5"}
+{"time":"2026-12-05T04:31:37.185501312Z","level":"INFO","msg":"connection: cancelling request","id":"3(@)","requestId":"rrozetu9zgu5"}
+{"time":"2026-12-05T04:31:38.605662123Z","level":"INFO","msg":"connection: cancelling request","id":"3(@)","requestId":"rrozetu9zgu5"}
+{"time":"2026-12-05T04:31:38.611768827Z","level":"INFO","msg":"handleInformFinish: finish message received","streamId":"0f7gbyyy","id":"3(@)"}
+{"time":"2026-12-05T04:31:38.618061798Z","level":"INFO","msg":"handleInformFinish: stream closed","streamId":"0f7gbyyy","id":"3(@)"}
+{"time":"2026-12-05T04:31:40.207078696Z","level":"INFO","msg":"processOutgoingData: finished","id":"3(@)"}
+{"time":"2026-12-05T04:31:40.207047189Z","level":"INFO","msg":"connection: closing","id":"3(@)"}
+{"time":"2026-12-05T04:31:40.207195321Z","level":"INFO","msg":"connection: closed successfully","id":"3(@)"}
+{"time":"2026-12-05T04:31:40.207202436Z","level":"INFO","msg":"connection: ManageConnectionData: connection closed","id":"3(@)"}
+{"time":"2026-12-05T04:31:49.286088616Z","level":"INFO","msg":"connection: ManageConnectionData: new connection created","id":"4(@)"}
+{"time":"2026-12-05T04:31:49.89267573Z","level":"INFO","msg":"handleInformInit: received","streamId":"hdu96hrn","id":"4(@)"}
+{"time":"2026-12-05T04:31:50.009717768Z","level":"ERROR","msg":"handleInformInit: error adding stream","err":"run ID hdu96hrn is in use","streamId":"hdu96hrn","id":"4(@)"}
+{"time":"2026-12-05T04:31:51.550718141Z","level":"INFO","msg":"connection: closing","id":"4(@)"}
+{"time":"2026-12-05T04:31:51.550829161Z","level":"INFO","msg":"connection: closed successfully","id":"4(@)"}
+{"time":"2026-12-05T04:31:51.550781628Z","level":"INFO","msg":"processOutgoingData: finished","id":"4(@)"}
+{"time":"2026-12-05T04:31:51.550876022Z","level":"INFO","msg":"connection: ManageConnectionData: connection closed","id":"4(@)"}

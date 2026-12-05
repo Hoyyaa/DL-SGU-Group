@@ -3,7 +3,6 @@
 /data/raw/
 /data/processed/
 /data/splits/val.csv
-/runs/
 /runs_smoke/
 .venv/
 __pycache__/
