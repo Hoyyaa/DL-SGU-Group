@@ -1,0 +1,20 @@
+{"time":"2026-12-05T04:35:27.375216507Z","level":"INFO","msg":"main: starting server","port-filename":"/tmp/tmpjb6tfxif/port-12942.txt","pid":12942,"detached":false,"idle-timeout":600000000000,"log-level":0,"disable-analytics":false,"shutdown-on-parent-exit":false,"enable-dcgm-profiling":false}
+{"time":"2026-12-05T04:35:27.37576037Z","level":"INFO","msg":"server: accepting connections","addr":{"Name":"/tmp/wandb-12942-13010-2277799994/socket","Net":"unix"}}
+{"time":"2026-12-05T04:35:27.375883974Z","level":"INFO","msg":"server: will exit if parent process dies","ppid":12942}
+{"time":"2026-12-05T04:35:27.560961898Z","level":"INFO","msg":"connection: ManageConnectionData: new connection created","id":"1(@)"}
+{"time":"2026-12-05T04:35:27.778140976Z","level":"INFO","msg":"handleInformInit: received","streamId":"hdu96hrn","id":"1(@)"}
+{"time":"2026-12-05T04:35:27.900795022Z","level":"INFO","msg":"handleInformInit: stream started","streamId":"hdu96hrn","id":"1(@)"}
+{"time":"2026-12-05T04:35:34.420476879Z","level":"INFO","msg":"connection: cancelling request","id":"1(@)","requestId":"qpi1mmn6131w"}
+{"time":"2026-12-05T04:48:01.466609638Z","level":"INFO","msg":"connection: cancelling request","id":"1(@)","requestId":"qpi1mmn6131w"}
+{"time":"2026-12-05T04:48:02.709001126Z","level":"INFO","msg":"connection: cancelling request","id":"1(@)","requestId":"qpi1mmn6131w"}
+{"time":"2026-12-05T04:48:02.714337936Z","level":"INFO","msg":"handleInformFinish: finish message received","streamId":"hdu96hrn","id":"1(@)"}
+{"time":"2026-12-05T04:48:02.72148229Z","level":"INFO","msg":"handleInformFinish: stream closed","streamId":"hdu96hrn","id":"1(@)"}
+{"time":"2026-12-05T04:48:02.725641176Z","level":"INFO","msg":"handleInformTeardown: server teardown initiated","id":"1(@)"}
+{"time":"2026-12-05T04:48:02.725662381Z","level":"INFO","msg":"handleInformTeardown: server shutdown complete","id":"1(@)"}
+{"time":"2026-12-05T04:48:02.725672835Z","level":"INFO","msg":"connection: closing","id":"1(@)"}
+{"time":"2026-12-05T04:48:02.725708365Z","level":"INFO","msg":"connection: closed successfully","id":"1(@)"}
+{"time":"2026-12-05T04:48:02.725715834Z","level":"INFO","msg":"server: is shutting down"}
+{"time":"2026-12-05T04:48:02.725836973Z","level":"INFO","msg":"server: listener closed","addr":{"Name":"/tmp/wandb-12942-13010-2277799994/socket","Net":"unix"}}
+{"time":"2026-12-05T04:48:02.725871246Z","level":"INFO","msg":"processOutgoingData: finished","id":"1(@)"}
+{"time":"2026-12-05T04:48:02.725877719Z","level":"INFO","msg":"connection: ManageConnectionData: connection closed","id":"1(@)"}
+{"time":"2026-12-05T04:48:02.725884499Z","level":"INFO","msg":"server: all connections closed"}
