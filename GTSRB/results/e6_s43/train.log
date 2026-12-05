@@ -1,0 +1,76 @@
+
+===== 2026-12-05 05:48:41  /content/DL-SGU-Group/GTSRB/src/gtsrb/train.py --config configs/e6_plain18.yaml --seed 43 --out_dir /content/drive/MyDrive/gtsrb/runs --wandb
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from WANDB_API_KEY.
+wandb: Currently logged in as: minyoongi0012 (lethanhnhan250805-sai-gon-university) to https://api.wandb.ai. Use `wandb login --relogin` to force relogin
+wandb: Using an existing wandb-core service via WANDB_SERVICE.
+wandb: ⢿ Waiting for wandb.init()...
+mwandb: ⣻ Waiting for wandb.init()...
+mwandb: ⣽ Waiting for wandb.init()...
+mwandb: Tracking run with wandb version 0.28.1
+wandb: Run data is saved locally in /content/drive/MyDrive/gtsrb/runs/e6_s43/wandb/run-20261205_054846-ikbuetpk
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run e6_s43
+wandb: ⭐️ View project at https://wandb.ai/lethanhnhan250805-sai-gon-university/gtsrb
+wandb: 🚀 View run at https://wandb.ai/lethanhnhan250805-sai-gon-university/gtsrb/runs/ikbuetpk
+epoch 1/20  train_loss 2.1035  train_f1 0.2319  val_loss 1.1658  val_acc 0.6206  val_macro_f1 0.4404  (50s)
+epoch 2/20  train_loss 0.3534  train_f1 0.8406  val_loss 0.2073  val_acc 0.9457  val_macro_f1 0.9040  (50s)
+epoch 3/20  train_loss 0.0867  train_f1 0.9661  val_loss 0.1091  val_acc 0.9745  val_macro_f1 0.9648  (55s)
+epoch 4/20  train_loss 0.0483  train_f1 0.9811  val_loss 0.0989  val_acc 0.9792  val_macro_f1 0.9709  (57s)
+epoch 5/20  train_loss 0.0460  train_f1 0.9824  val_loss 0.0842  val_acc 0.9773  val_macro_f1 0.9652  (58s)
+epoch 6/20  train_loss 0.0304  train_f1 0.9889  val_loss 0.1044  val_acc 0.9777  val_macro_f1 0.9673  (57s)
+epoch 7/20  train_loss 0.0308  train_f1 0.9893  val_loss 0.1068  val_acc 0.9769  val_macro_f1 0.9732  (56s)
+epoch 8/20  train_loss 0.0205  train_f1 0.9925  val_loss 0.0922  val_acc 0.9816  val_macro_f1 0.9670  (57s)
+epoch 9/20  train_loss 0.0206  train_f1 0.9923  val_loss 0.1114  val_acc 0.9797  val_macro_f1 0.9674  (57s)
+epoch 10/20  train_loss 0.0121  train_f1 0.9958  val_loss 0.0832  val_acc 0.9852  val_macro_f1 0.9723  (56s)
+epoch 11/20  train_loss 0.0058  train_f1 0.9986  val_loss 0.0873  val_acc 0.9870  val_macro_f1 0.9783  (55s)
+epoch 12/20  train_loss 0.0096  train_f1 0.9964  val_loss 0.0785  val_acc 0.9865  val_macro_f1 0.9811  (58s)
+epoch 13/20  train_loss 0.0050  train_f1 0.9986  val_loss 0.0707  val_acc 0.9877  val_macro_f1 0.9819  (56s)
+epoch 14/20  train_loss 0.0047  train_f1 0.9982  val_loss 0.0718  val_acc 0.9884  val_macro_f1 0.9825  (56s)
+epoch 15/20  train_loss 0.0018  train_f1 0.9994  val_loss 0.0550  val_acc 0.9894  val_macro_f1 0.9841  (59s)
+epoch 16/20  train_loss 0.0020  train_f1 0.9994  val_loss 0.0636  val_acc 0.9872  val_macro_f1 0.9777  (57s)
+epoch 17/20  train_loss 0.0012  train_f1 0.9996  val_loss 0.0564  val_acc 0.9883  val_macro_f1 0.9832  (57s)
+epoch 18/20  train_loss 0.0012  train_f1 0.9996  val_loss 0.0547  val_acc 0.9886  val_macro_f1 0.9834  (56s)
+epoch 19/20  train_loss 0.0011  train_f1 0.9999  val_loss 0.0568  val_acc 0.9888  val_macro_f1 0.9832  (57s)
+epoch 20/20  train_loss 0.0009  train_f1 0.9997  val_loss 0.0561  val_acc 0.9889  val_macro_f1 0.9835  (59s)
+wandb: ⢿ updating run metadata (0.0s)
+mwandb: ⣻ updating run metadata (0.5s)
+mwandb: ⣽ updating run metadata (0.5s)
+mwandb: ⣾ updating run metadata (0.5s)
+mwandb: ⣷ updating run metadata (0.5s)
+mwandb: ⣯ updating run metadata (0.5s)
+mwandb: ⣟ Finishing up...
+mwandb: ⡿ Finishing up...
+mwandb: ⢿ Finishing up...
+mwandb: ⣻ Finishing up...
+mwandb: 
+wandb: Run history:
+wandb:                    epoch ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██
+wandb:             gap/macro_f1 ▁▅▇█████████████████
+wandb:         grad/global_norm ▆▆█▇▅▃▃▂▂▅▁▁▁▂▂▃▃▁▁▂▁▁▅▁▁▁▂▁▁▄▁▁▁▁▁▁▁▁▁▁
+wandb:     grad_norm/net.head.2 ▅█▇▆▆▅▄▂▂▂▃▂▁▁▂▁▂▂▃▂▁▂▂▁▁▁▁▁▂▁▁▁▂▂▁▁▁▁▁▁
+wandb: grad_norm/net.layers.0.0 ▆▆█▆█▃▃▅▄▂▄▁▂▂▄▁▁▂▅▃▂▁▁▁▃▁▅▁▂▁▂▁▁▃▁▁▁▁▁▁
+wandb: grad_norm/net.layers.0.1 ▅▅▅██▅▆▆▄▄▂▅▃▄▁▂▁▁▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁
+wandb: grad_norm/net.layers.1.0 ▆▆▆██▅▅▄▃▁▂▂▄▂▂▃▁▁▁▂▁▁▁▁▁▄▄▁▁▁▁▃▁▁▁▁▁▁▁▁
+wandb: grad_norm/net.layers.1.1 ▆▇▄▅█▆▆▃▁▂▄▅▁▁▃▁▁▂▄▁▂▁▁▁▄▁▁▁▁▁▂▁▁▁▁▁▁▁▁▁
+wandb: grad_norm/net.layers.2.0 █▅▃▅▂▂▄▃▄▅▁▂▂▅▃▁▂▁▁▁▁▂▁▃▄▁▁▁▃▁▁▂▁▁▁▁▁▁▁▁
+wandb: grad_norm/net.layers.2.1 ▇█▇▄▅▆▆▄▄▄▅▁▂▅▃▁▁▁▂▂▁▁▁▁▁▁▁▁▁▁▁▁▂▂▁▁▁▁▁▁
+wandb:                      +37 ...
+wandb: 
+wandb: Run summary:
+wandb:        best_val_macro_f1 0.98413
+wandb:                    epoch 20
+wandb:             gap/macro_f1 0.01617
+wandb:         grad/global_norm 0.00122
+wandb:     grad_norm/net.head.2 0.00082
+wandb: grad_norm/net.layers.0.0 0.00024
+wandb: grad_norm/net.layers.0.1 0.00021
+wandb: grad_norm/net.layers.1.0 0.00019
+wandb: grad_norm/net.layers.1.1 0.00022
+wandb: grad_norm/net.layers.2.0 0.00015
+wandb:                      +39 ...
+wandb: 
+wandb: 🚀 View run e6_s43 at: https://wandb.ai/lethanhnhan250805-sai-gon-university/gtsrb/runs/ikbuetpk
+wandb: ⭐️ View project at: https://wandb.ai/lethanhnhan250805-sai-gon-university/gtsrb
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: /content/drive/MyDrive/gtsrb/runs/e6_s43/wandb/run-20261205_054846-ikbuetpk/logs
+Xong. best val_macro_f1 = 0.9841. Kết quả ở /content/drive/MyDrive/gtsrb/runs/e6_s43
