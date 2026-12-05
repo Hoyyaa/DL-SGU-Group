@@ -81,6 +81,13 @@ Nạp `best.pt` (đã chọn theo val), chấm ở ảnh gốc, tối 0,70 / 0,5
 (params, latency ms/ảnh với batch 1). Run `--fast` bị từ chối; run `git_dirty` được cảnh báo.
 Không dùng điểm test để chọn lr, epoch hay mô hình.
 
+Dự đoán từng ảnh được lưu ở `results/eval/preds/<name>_s<seed>.npz` (không vào Git, chép lên Drive).
+Khi đã chấm đủ 3 seed của các thí nghiệm, kết luận RQ theo tiêu chí đã chốt trong [docs/RQ.md](docs/RQ.md):
+
+```bash
+python -m gtsrb.compare      # -> results/rq_compare.csv: delta, delta từng seed, CI 95% bootstrap, kết luận
+```
+
 ## Theo dõi bằng Weights & Biases, tuning, file Excel quản lý
 
 ```bash
@@ -116,11 +123,15 @@ các chỉ số `grad_norm/*` thì đã chia lại về gradient thật.
 | --- | --- | --- |
 | Khung repo, config, seed | A | xong |
 | Chia tập, cache train và test, norm_stats, dataset | A | xong, đã chạy thử với PyTorch |
-| `models/__init__.py` (Classifier, build_model), `small_cnn.py`, `train.py`, configs E1–E6 | A | PR `feat/train` |
-| `resnet18.py`, `plain18.py` và đăng ký vào `NETS` | B | chưa làm |
-| `corruptions.py`, `evaluate.py` (kèm params và latency) | C | chưa làm |
+| `models/__init__.py` (Classifier, build_model), `small_cnn.py`, `train.py`, configs E1–E6 | A | xong |
+| `resnet18.py`, `plain18.py`, `gradflow.py`, tuning E2, tag `exp-v1` | B | xong |
+| `corruptions.py`, `evaluate.py` (kèm params và latency) | C | xong |
+| Huấn luyện E1–E6 × 3 seed (log trong `results/<exp>_s<seed>/`) | cả nhóm | xong |
+| Tiêu chí RQ (`docs/RQ.md`), `compare.py` | A | chờ cả nhóm duyệt |
+| Chấm test 18 run, `results/rq_compare.csv` | C | chưa làm (sau khi duyệt RQ) |
 | Thư mục Drive, Google Sheet nhật ký | C | chưa làm |
-| Notebook, demo, slide, báo cáo | cả nhóm | chưa làm |
+| Notebook 01 (EDA) | A | xong |
+| Notebook 00, 03, 04, 05, demo, slide, báo cáo | cả nhóm | chưa làm |
 
 Cập nhật bảng này mỗi khi merge một PR.
 
