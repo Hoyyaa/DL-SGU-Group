@@ -6,11 +6,55 @@ và xem augmentation độ sáng / làm mờ có giúp mô hình bền hơn vớ
 - Chỉ số chính: **Macro-F1** (trung bình 3 seed: 42, 43, 44).
 - Kế hoạch đầy đủ: mục 1–9 trong tài liệu kế hoạch của nhóm. Hợp đồng code: [docs/CONTRACTS.md](docs/CONTRACTS.md).
 - Việc cần làm và ai làm: [docs/TASKS.md](docs/TASKS.md). Quy tắc cho AI trợ lý: [AGENTS.md](AGENTS.md).
+- Câu hỏi nghiên cứu và tiêu chí kết luận (chốt trước khi chấm test): [docs/RQ.md](docs/RQ.md).
 
-## Cài đặt (Linux/WSL)
+## Dữ liệu và mô hình đã huấn luyện (Google Drive)
+
+**Link:** <https://drive.google.com/drive/folders/15tskf0KqV3uOdiol8SVzw58aOmmRQ3S_?usp=drive_link>
+
+Dữ liệu đã xử lý và checkpoint quá nặng để đưa vào Git nên để trên Drive. Tải về rồi đặt đúng chỗ trong thư mục `GTSRB/`:
+
+| Trên Drive | Đặt vào | Nội dung |
+| --- | --- | --- |
+| `data/gtsrb64.npz` | `data/processed/gtsrb64.npz` | cache train + val (39.209 ảnh 64×64, cắt theo ROI) |
+| `data/gtsrb64_test.npz` | `data/processed/gtsrb64_test.npz` | cache test (12.630 ảnh), chỉ dùng trong `gtsrb.evaluate` |
+| `runs/<exp>_s<seed>/` | `runs/<exp>_s<seed>/` | `best.pt` (chọn theo Macro-F1 val), `config.yaml`, `env.json` của 18 run E1–E6 × seed 42, 43, 44 |
+
+`train.py` và `evaluate.py` tự kiểm tra cache khớp `data/splits/split_manifest.csv` (cùng thứ tự ảnh), nên tải nhầm
+bản cũ sẽ báo lỗi chứ không chạy sai. Muốn tự tạo cache từ dữ liệu gốc thì xem mục "Chuẩn bị dữ liệu".
+Log đầy đủ của từng run (`log.csv`, `train.log`, `env.json`, link W&B) nằm trong Git ở `results/<exp>_s<seed>/`.
+
+### Các thí nghiệm
+
+| Mã | Mô hình | Khác E2 ở đâu | RQ | val Macro-F1 (mean ± std, 3 seed) |
+| --- | --- | --- | --- | --- |
+| E1 | SmallCNN (99 nghìn tham số) | mô hình | RQ1 | 0,9353 ± 0,0095 |
+| E2 | ResNet-18 (11,19 triệu) | (mốc so sánh) | RQ1, 2, 3 | 0,9842 ± 0,0024 |
+| E3 | ResNet-18 | bỏ aug độ sáng | RQ3 | 0,9835 ± 0,0052 |
+| E4 | ResNet-18 | bỏ aug làm mờ | RQ3 | 0,9877 ± 0,0042 |
+| E5 | ResNet-18 | chỉ aug hình học | RQ3 | 0,9899 ± 0,0016 |
+| E6 | Plain-18 (11,02 triệu) | bỏ skip connection | RQ2 | 0,9849 ± 0,0007 |
+
+Số trên là tập **val** (dùng để chọn checkpoint), không phải kết quả cuối. Kết quả test và kết luận RQ:
+`results/eval/`, `results/efficiency.csv`, `results/rq_compare.csv` (sau khi chấm, xem mục "Chấm điểm").
+E1–E3 huấn luyện trên GTX 1650, E4–E6 trên Tesla T4 (Colab); xem phần hạn chế trong [docs/RQ.md](docs/RQ.md).
+
+### Tái lập nhanh (không cần huấn luyện lại)
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+# sau khi cài đặt và tải data/ + runs/ từ Drive như bảng trên
+python -m gtsrb.evaluate --run runs/e2_s42 runs/e2_s43 runs/e2_s44   # chấm test: ảnh gốc, tối, mờ
+python -m gtsrb.compare                                               # kết luận RQ (cần đủ 18 run đã chấm)
+```
+
+Huấn luyện lại một run: `python -m gtsrb.train --config configs/e2_resnet18.yaml --seed 42 --out_dir runs_new`
+(seed lấy từ `--seed`; mỗi run ghi `config.yaml`, `env.json` để biết commit, GPU, phiên bản thư viện).
+
+## Cài đặt
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt && pip install -e .
 pytest -q
 ```
@@ -113,7 +157,7 @@ các chỉ số `grad_norm/*` thì đã chia lại về gradient thật.
 
 ## Quản lý thí nghiệm
 
-- **Kết quả:** thư mục Google Drive chung (`runs/`, `results/`, `figures/`). Checkpoint `.pt` chỉ để trên Drive, không vào Git.
+- **Kết quả:** thư mục Google Drive chung ([link](https://drive.google.com/drive/folders/15tskf0KqV3uOdiol8SVzw58aOmmRQ3S_?usp=drive_link)). Checkpoint `.pt` chỉ để trên Drive, không vào Git; trong Git chỉ có log ở `results/<exp>_s<seed>/`.
 - **Nhật ký:** một Google Sheet, mỗi lần chạy một dòng (cột ở mục 6 của `docs/CONTRACTS.md`). Người chạy tự ghi dòng của mình ngay sau khi run xong.
 - Cột Macro-F1 test chỉ được điền sau khi đã gắn tag `exp-v1`.
 
@@ -129,11 +173,28 @@ các chỉ số `grad_norm/*` thì đã chia lại về gradient thật.
 | Huấn luyện E1–E6 × 3 seed (log trong `results/<exp>_s<seed>/`) | cả nhóm | xong |
 | Tiêu chí RQ (`docs/RQ.md`), `compare.py` | A | chờ cả nhóm duyệt |
 | Chấm test 18 run, `results/rq_compare.csv` | C | chưa làm (sau khi duyệt RQ) |
-| Thư mục Drive, Google Sheet nhật ký | C | chưa làm |
+| Thư mục Drive chung (data, checkpoint 18 run) | A | xong |
+| Google Sheet nhật ký (hiện dùng file Excel của nhóm trưởng) | C | chưa làm |
 | Notebook 01 (EDA) | A | xong |
 | Notebook 00, 03, 04, 05, demo, slide, báo cáo | cả nhóm | chưa làm |
 
 Cập nhật bảng này mỗi khi merge một PR.
+
+### Đối chiếu với yêu cầu nộp bài
+
+| Yêu cầu | Ở đâu | Trạng thái |
+| --- | --- | --- |
+| Mã nguồn PyTorch: tiền xử lý, huấn luyện, đánh giá, cấu hình | `src/gtsrb/data/`, `train.py`, `evaluate.py`, `compare.py`, `configs/` | xong |
+| Suy luận (inference) trên ảnh mới | chưa có script riêng (dự kiến `gtsrb.predict` hoặc demo Gradio) | chưa làm |
+| Dataset / đường dẫn, mô tả tổ chức và xử lý dữ liệu | link Drive ở trên; mục "Chuẩn bị dữ liệu"; `notebooks/01_eda.ipynb` | xong |
+| Checkpoint và hướng dẫn tái lập | link Drive; mục "Tái lập nhanh" | xong |
+| Bảng so sánh, ablation, biểu đồ loss/metric, phân tích lỗi | `results/`, notebook 03, 04, 05 | chờ chấm test |
+| Notebook, README, requirements.txt | `notebooks/`, file này, `requirements.txt` | một phần |
+| Báo cáo, slide, poster | báo cáo LaTeX (ngoài repo) | chưa xong |
+| Video demo, ứng dụng Gradio | | chưa làm |
+| Bảng thành viên: họ tên, MSSV, vai trò, tỷ lệ đóng góp (tổng 100%) | báo cáo, phụ lục | chưa làm |
+
+Khi nộp: mở quyền xem thư mục Drive cho giảng viên (hoặc "Bất kỳ ai có đường liên kết").
 
 ## Quy ước làm việc
 
