@@ -1,0 +1,66 @@
+
+===== 2026-12-05 13:52:23  C:\Users\MYPC~1\AppData\Local\Temp\claude\61e38c2f58457167\c7a8d133-adc6-44ae-adf2-dacf0f362800\scratchpad\wt_train\GTSRB\src\gtsrb\train.py --config configs/e1_small_cnn.yaml --seed 42 --out_dir d:/Documents/Deep learning/Group/DL-SGU-Group/GTSRB/runs --wandb
+wandb: [wandb.login()] Loaded credentials for https://api.forge.coreweave.com from C:\Users\MY PC\_netrc.
+wandb: Currently logged in as: lethanhnhan250805 (lethanhnhan250805-sai-gon-university) to https://api.forge.coreweave.com. Use `wandb login --relogin` to force relogin
+wandb: setting up run 7mg6jgpq
+wandb: Tracking run with wandb version 0.31.2
+wandb: Run data is saved locally in d:\Documents\Deep learning\Group\DL-SGU-Group\GTSRB\runs\e1_s42\wandb\run-20261205_135231-7mg6jgpq
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run e1_s42
+wandb:  View project at https://forge.coreweave.com/wandb/lethanhnhan250805-sai-gon-university/gtsrb
+wandb:  View run at https://forge.coreweave.com/wandb/lethanhnhan250805-sai-gon-university/gtsrb/runs/7mg6jgpq
+epoch 1/20  train_loss 2.5662  train_f1 0.1486  val_loss 2.4442  val_acc 0.3144  val_macro_f1 0.1702  (56s)
+epoch 2/20  train_loss 1.4940  train_f1 0.4128  val_loss 1.5314  val_acc 0.5116  val_macro_f1 0.3367  (53s)
+epoch 3/20  train_loss 0.7641  train_f1 0.7031  val_loss 0.9808  val_acc 0.7192  val_macro_f1 0.6057  (52s)
+epoch 4/20  train_loss 0.3813  train_f1 0.8661  val_loss 0.5772  val_acc 0.8369  val_macro_f1 0.7695  (52s)
+epoch 5/20  train_loss 0.2274  train_f1 0.9278  val_loss 0.4689  val_acc 0.8609  val_macro_f1 0.8214  (53s)
+epoch 6/20  train_loss 0.1700  train_f1 0.9451  val_loss 0.4423  val_acc 0.8888  val_macro_f1 0.8392  (55s)
+epoch 7/20  train_loss 0.1286  train_f1 0.9616  val_loss 0.4420  val_acc 0.8791  val_macro_f1 0.8250  (55s)
+epoch 8/20  train_loss 0.0945  train_f1 0.9737  val_loss 0.3330  val_acc 0.9202  val_macro_f1 0.8868  (55s)
+epoch 9/20  train_loss 0.0769  train_f1 0.9768  val_loss 0.3664  val_acc 0.8991  val_macro_f1 0.8367  (54s)
+epoch 10/20  train_loss 0.0571  train_f1 0.9852  val_loss 0.3717  val_acc 0.9096  val_macro_f1 0.8602  (52s)
+epoch 11/20  train_loss 0.0553  train_f1 0.9854  val_loss 0.3019  val_acc 0.9209  val_macro_f1 0.8701  (51s)
+epoch 12/20  train_loss 0.0392  train_f1 0.9892  val_loss 0.2585  val_acc 0.9234  val_macro_f1 0.8797  (51s)
+epoch 13/20  train_loss 0.0349  train_f1 0.9927  val_loss 0.2101  val_acc 0.9497  val_macro_f1 0.9255  (51s)
+epoch 14/20  train_loss 0.0266  train_f1 0.9937  val_loss 0.2150  val_acc 0.9452  val_macro_f1 0.9126  (51s)
+epoch 15/20  train_loss 0.0239  train_f1 0.9955  val_loss 0.2215  val_acc 0.9488  val_macro_f1 0.9160  (52s)
+epoch 16/20  train_loss 0.0179  train_f1 0.9969  val_loss 0.2362  val_acc 0.9460  val_macro_f1 0.9089  (52s)
+epoch 17/20  train_loss 0.0140  train_f1 0.9976  val_loss 0.2051  val_acc 0.9508  val_macro_f1 0.9106  (51s)
+epoch 18/20  train_loss 0.0124  train_f1 0.9980  val_loss 0.1844  val_acc 0.9587  val_macro_f1 0.9335  (51s)
+epoch 19/20  train_loss 0.0115  train_f1 0.9983  val_loss 0.1961  val_acc 0.9580  val_macro_f1 0.9338  (52s)
+epoch 20/20  train_loss 0.0108  train_f1 0.9984  val_loss 0.1790  val_acc 0.9567  val_macro_f1 0.9266  (51s)
+wandb: updating run metadata
+wandb: uploading output.log; uploading wandb-summary.json; uploading config.yaml
+wandb: uploading history steps 214-215, summary, console lines 19-19
+wandb: 
+wandb: Run history:
+wandb:                      epoch ▁▁▂▂▂▃▃▄▄▄▅▅▅▆▆▇▇▇██
+wandb:               gap/macro_f1 ▁▅▆▆▇▇█▆█▇▇▇▅▅▅▆▆▅▅▅
+wandb:           grad/global_norm ▄█▅▄▆▆▇▆▅▇▄▄▅▄▄▅▄▃▄▃▄▂▄▆▂▁▃▁▂▂▁▃▅▃▂▂▁▁▁▁
+wandb: grad_norm/net.features.0.0 ▄▃▄▄█▅▂▄▃▄▆▅▃▂▂▄▂▃▂▂▂▂▂▂▂▂▂▁▁▂▂▄▁▁▁▂▁▁▂▁
+wandb: grad_norm/net.features.0.1 ▁▇█▄▄▄▃▆▅▄▄▃▃▃▄▃▂▁▂▁▃▂▂▂▃▁▂▃▂▂▂▁▂▁▂▁▁▁▁▁
+wandb: grad_norm/net.features.1.0 ▃▆▅▆▆▅▅▄█▃▃█▄█▃▃▆▅▂▅▂▃▃▂▄▂▂▂▂▂▅▁▂▃▁▁▂▂▁▁
+wandb: grad_norm/net.features.1.1 ▁▂▂▂▂▄▄▄▃█▆█▄▃▄▅▃▃▂▃▆▃▃▁▂▅▄▂▂▆▂▂▃▁▂▁▁▁▁▂
+wandb: grad_norm/net.features.2.0 ▄▅▅▆▆▆▆▇▅▆▅█▄▅▅▂▃▅▄▂▃▂▂▂▃▃▃▂▂▁▂▂▂▄▁▁▁▁▂▂
+wandb: grad_norm/net.features.2.1 ▅▅▆▅▆█▄▅▂▄▅▃▅▅▃▅▂▃▂▃▄▃▃▃▂▂▄▃▃▂▂▂▁▁▂▁▁▁▁▁
+wandb:       grad_norm/net.head.2 █▇██▇▇▇▅▅▄▄▄▃▂▄▂▂▂▁▂▃▂▂▂▂▁▁▃▁▃▂▂▂▁▁▂▁▂▁▁
+wandb:                        +25 ...
+wandb: 
+wandb: Run summary:
+wandb:          best_val_macro_f1 0.93379
+wandb:                      epoch 20
+wandb:               gap/macro_f1 0.07178
+wandb:           grad/global_norm 0.10124
+wandb: grad_norm/net.features.0.0 0.06295
+wandb: grad_norm/net.features.0.1 0.03015
+wandb: grad_norm/net.features.1.0 0.01583
+wandb: grad_norm/net.features.1.1 0.06622
+wandb: grad_norm/net.features.2.0 0.01048
+wandb: grad_norm/net.features.2.1 0.01395
+wandb:                        +27 ...
+wandb: 
+wandb:  View run e1_s42 at: https://forge.coreweave.com/wandb/lethanhnhan250805-sai-gon-university/gtsrb/runs/7mg6jgpq
+wandb:  View project at: https://forge.coreweave.com/wandb/lethanhnhan250805-sai-gon-university/gtsrb
+wandb: Synced 5 W&B file(s), 0 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: d:\Documents\Deep learning\Group\DL-SGU-Group\GTSRB\runs\e1_s42\wandb\run-20261205_135231-7mg6jgpq\logs
+Xong. best val_macro_f1 = 0.9338. Kết quả ở d:\Documents\Deep learning\Group\DL-SGU-Group\GTSRB\runs\e1_s42
