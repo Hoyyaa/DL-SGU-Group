@@ -80,4 +80,4 @@ Phần mô tả thêm, không dùng quy tắc ở mục 3:
 
 
 
-Chỉ chạy `gtsrb.evaluate` trên tập test sau khi cả ba đã điền ô trên và file này đã merge vào `main`.
+Chỉ chạy `gtsrb.evaluate` trên tập test sau khi file này đã merge vào `main` (đã chạy ngày 09/12/2026, kết quả ở `results/rq_compare.csv`).

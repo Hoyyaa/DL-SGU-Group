@@ -123,6 +123,8 @@ python -m gtsrb.evaluate --run runs/e2_s42 runs/e2_s43 runs/e2_s44 --conditions 
 Nạp `best.pt` (đã chọn theo val), chấm ở ảnh gốc, tối 0,70 / 0,55 / 0,35 và mờ σ 1,0 / 1,5 / 2,5
 (`gtsrb.data.corruptions`). Ghi `results/eval/<name>_s<seed>.csv` và một dòng vào `results/efficiency.csv`
 (params, latency ms/ảnh với batch 1). Run `--fast` bị từ chối; run `git_dirty` được cảnh báo.
+`results/efficiency.csv` hiện tại đo trên **NVIDIA GeForce GTX 1650** (cả 18 run, cùng một máy); file không có cột
+thiết bị, nên chấm lại trên máy khác thì ghi rõ tên máy ở đây và trong báo cáo.
 Không dùng điểm test để chọn lr, epoch hay mô hình.
 
 Dự đoán từng ảnh được lưu ở `results/eval/preds/<name>_s<seed>.npz` (không vào Git, chép lên Drive).

@@ -68,7 +68,7 @@ def test_evaluate_writes_contract_csvs(tmp_path):
     eff = pd.read_csv(out / "efficiency.csv")
     assert list(eff.columns) == EFF_COLS and len(eff) == 1
     assert eff.loc[0, "params"] == json.loads((run / "env.json").read_text())["params"]
-    assert eff.loc[0, "latency_ms"] > 0 and eff.loc[0, "device"] == "cpu"
+    assert eff.loc[0, "latency_ms"] > 0 and "device" not in eff.columns
 
     with np.load(out / "eval" / "preds" / "t1_s7.npz") as z:      # dự đoán từng ảnh cho gtsrb.compare
         assert sorted(z.files) == sorted(["y", "orig_-", "dark_0.70", "dark_0.55", "dark_0.35",
