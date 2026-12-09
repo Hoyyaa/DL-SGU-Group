@@ -1,0 +1,44 @@
+,ảnh gốc,"tối 0,35","mờ σ 2,5",số ảnh test
+0: Speed limit (20km/h),1.0,0.8155,0.9565,60
+1: Speed limit (30km/h),0.9965,0.9958,0.991,720
+2: Speed limit (50km/h),0.996,0.9947,0.9865,750
+3: Speed limit (60km/h),0.9888,0.9717,0.9877,450
+4: Speed limit (70km/h),0.9954,0.9909,0.9818,660
+5: Speed limit (80km/h),0.9827,0.9743,0.9801,630
+6: End of speed limit (80k…,0.9761,0.9933,0.9176,150
+7: Speed limit (100km/h),0.9945,0.9845,0.9901,450
+8: Speed limit (120km/h),0.9842,0.9651,0.9822,450
+9: No passing,1.0,1.0,1.0,480
+10: No passing for vehicles…,0.9985,0.9977,0.9962,660
+11: Right-of-way at next in…,0.9677,0.9779,0.9633,420
+12: Priority road,0.9898,0.9648,0.9802,690
+13: Yield,0.9958,0.9945,0.9945,720
+14: Stop,0.9981,0.9981,1.0,270
+15: No vehicles,1.0,0.9722,0.97,210
+16: Vehicles over 3.5 t pro…,1.0,1.0,1.0,150
+17: No entry,0.9986,0.9986,1.0,360
+18: General caution,0.9432,0.931,0.9548,390
+19: Dangerous curve to the …,0.9916,0.9917,0.9752,60
+20: Dangerous curve to the …,1.0,0.9945,0.9945,90
+21: Double curve,0.7742,0.7516,0.7682,90
+22: Bumpy road,0.8626,0.8991,0.8858,120
+23: Slippery road,0.9803,0.99,0.9536,150
+24: Road narrows on the rig…,0.9888,0.9655,0.9721,90
+25: Road work,0.9825,0.9833,0.9782,480
+26: Traffic signals,0.9836,0.973,0.9547,180
+27: Pedestrians,0.7947,0.7742,0.62,60
+28: Children crossing,0.9375,0.9868,0.8843,150
+29: Bicycles crossing,0.978,0.9326,0.929,90
+30: Beware of ice/snow,0.9726,0.9051,0.9865,150
+31: Wild animals crossing,1.0,0.9944,0.9944,270
+32: End of all speed and pa…,0.9917,0.9677,0.916,60
+33: Turn right ahead,0.9906,0.9953,0.9835,210
+34: Turn left ahead,0.9836,0.9836,0.9449,120
+35: Ahead only,0.9974,0.9936,0.9949,390
+36: Go straight or right,0.9958,0.9958,1.0,120
+37: Go straight or left,0.9917,0.9524,0.9091,60
+38: Keep right,0.9817,0.9861,0.9738,690
+39: Keep left,0.9831,0.948,0.9595,90
+40: Roundabout mandatory,0.8856,0.9263,0.8462,90
+41: End of no passing,1.0,1.0,1.0,60
+42: End of no passing for v…,0.9783,0.989,0.9091,90

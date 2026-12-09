@@ -86,8 +86,13 @@ GTSRB/
 │   ├── train.py        huấn luyện 
 │   └── evaluate.py     chấm test theo điều kiện orig / dark / blur 
 ├── tests/              pytest; test_contracts.py là "đặc tả chạy được"
-└── notebooks/          00 đến 06, mỗi notebook một người phụ trách
+└── notebooks/          00 tái lập, 01 EDA, 03 mô hình và đường cong học (RQ2), 04 kết quả test và RQ,
+                        05 phân tích lỗi và Grad-CAM; hình lưu ở docs/figures/, bảng ở results/
 ```
+
+Notebook 03–05 chỉ đọc `results/` (log, kết quả test đã chấm) qua `gtsrb.analysis`; notebook 05 cần thêm
+`results/eval/preds/e2_s43.npz`, cache test và `runs/e2_s43/best.pt` từ Drive. Mô hình dùng để phân tích lỗi và demo là
+**E2 seed 43**, chọn theo val Macro-F1 cao nhất của E2, không theo test.
 
 ## Chạy huấn luyện
 
