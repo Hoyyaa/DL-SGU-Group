@@ -79,7 +79,7 @@ Ghi `results/eval/<name>_s<seed>.csv` (mỗi run một file, để nhiều ngư�
 - `level` là chuỗi: `-`, `0.70`, `0.55`, `0.35`, `1.0`, `1.5`, `2.5`.
 - `macro_f1` và `acc` tính theo thang 0–1.
 - Đọc CSV bằng `pd.read_csv(p, dtype={"level": str})`.
-- Ngoài ra `evaluate.py` ghi `results/efficiency.csv` với cột `exp, seed, params, latency_ms, device`. Latency là ms trên một ảnh (batch 1), lấy trung bình 100 lần sau 10 lần chạy khởi động, ghi rõ chạy trên GPU hay CPU.
+- Ngoài ra `evaluate.py` ghi `results/efficiency.csv` với cột `exp, seed, params, latency_ms`. Latency là ms trên một ảnh (batch 1), lấy trung bình 100 lần sau 10 lần chạy khởi động. Tên thiết bị đo (GPU hay CPU) không ghi trong CSV mà ghi trong README và báo cáo; mọi run trong một file phải đo trên cùng một máy. (Bỏ cột `device` ngày 09/12/2026.)
 
 ## 6. Quản lý thí nghiệm (C duy trì)
 

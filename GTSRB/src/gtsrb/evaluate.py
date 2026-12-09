@@ -8,7 +8,8 @@ Cần cache test trước (một lần):
 
 Ghi:
 - results/eval/<name>_s<seed>.csv: exp, seed, condition, level, macro_f1, acc (mỗi run một file, chạy lại thì ghi đè);
-- results/efficiency.csv: exp, seed, params, latency_ms, device (mỗi run một dòng, chạy lại thì thay dòng cũ);
+- results/efficiency.csv: exp, seed, params, latency_ms (mỗi run một dòng, chạy lại thì thay dòng cũ;
+  tên thiết bị đo chỉ in ra màn hình, ghi vào báo cáo / README);
 - results/eval/preds/<name>_s<seed>.npz: nhãn thật "y" và nhãn dự đoán từng ảnh cho mỗi điều kiện
   (khóa "orig_-", "dark_0.70", ..., "blur_2.5"), dùng cho gtsrb.compare. Không vào Git.
 
@@ -32,7 +33,7 @@ from gtsrb.utils.config import ROOT
 from gtsrb.utils.console import utf8_console
 
 EVAL_COLS = ["exp", "seed", "condition", "level", "macro_f1", "acc"]
-EFF_COLS = ["exp", "seed", "params", "latency_ms", "device"]
+EFF_COLS = ["exp", "seed", "params", "latency_ms"]
 
 
 def pred_key(condition: str, level: str) -> str:
@@ -121,12 +122,12 @@ def evaluate_run(run_dir: Path, conditions, out_dir: Path, device, latency_runs:
     np.savez_compressed(out_dir / "eval" / "preds" / f"{exp}_s{seed}.npz", **preds)
 
     eff_path = out_dir / "efficiency.csv"
-    eff = pd.read_csv(eff_path) if eff_path.exists() else pd.DataFrame(columns=EFF_COLS)
+    eff = pd.read_csv(eff_path)[EFF_COLS] if eff_path.exists() else pd.DataFrame(columns=EFF_COLS)  # bỏ cột cũ (device)
     eff = eff[~((eff["exp"] == exp) & (eff["seed"] == seed))]  # chạy lại thì thay dòng cũ
     ms = latency_ms(model, device, cfg["data"]["img_size"], runs=latency_runs)
-    dev = torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu"
+    dev = torch.cuda.get_device_name(0) if device.type == "cuda" else "cpu"  # chỉ in ra màn hình, ghi máy đo vào báo cáo
     new = pd.DataFrame([dict(exp=exp, seed=seed, params=sum(p.numel() for p in model.parameters()),
-                             latency_ms=round(ms, 3), device=dev)])
+                             latency_ms=round(ms, 3))])
     eff = new if eff.empty else pd.concat([eff, new], ignore_index=True)
     eff.sort_values(["exp", "seed"]).to_csv(eff_path, index=False)
     print(f"{run_dir.name}  latency {ms:.2f} ms/ảnh ({dev})")
