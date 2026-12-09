@@ -1,0 +1,31 @@
+condition,true,pred,n,pct_of_class
+ảnh gốc,18: General caution,27: Pedestrians,29,7.4
+ảnh gốc,21: Double curve,11: Right-of-way at next intersection,24,26.7
+ảnh gốc,38: Keep right,40: Roundabout mandatory,20,2.9
+ảnh gốc,22: Bumpy road,28: Children crossing,16,13.3
+ảnh gốc,8: Speed limit (120km/h),5: Speed limit (80km/h),9,2.0
+ảnh gốc,22: Bumpy road,25: Road work,8,6.7
+ảnh gốc,3: Speed limit (60km/h),5: Speed limit (80km/h),6,1.3
+ảnh gốc,21: Double curve,12: Priority road,6,6.7
+ảnh gốc,18: General caution,26: Traffic signals,5,1.3
+ảnh gốc,18: General caution,21: Double curve,5,1.3
+"tối 0,35",21: Double curve,12: Priority road,30,33.3
+"tối 0,35",18: General caution,27: Pedestrians,30,7.7
+"tối 0,35",3: Speed limit (60km/h),5: Speed limit (80km/h),19,4.2
+"tối 0,35",30: Beware of ice/snow,11: Right-of-way at next intersection,18,12.0
+"tối 0,35",0: Speed limit (20km/h),8: Speed limit (120km/h),18,30.0
+"tối 0,35",38: Keep right,40: Roundabout mandatory,11,1.6
+"tối 0,35",12: Priority road,15: No vehicles,10,1.4
+"tối 0,35",22: Bumpy road,29: Bicycles crossing,9,7.5
+"tối 0,35",18: General caution,21: Double curve,8,2.1
+"tối 0,35",18: General caution,26: Traffic signals,7,1.8
+"mờ σ 2,5",27: Pedestrians,28: Children crossing,29,48.3
+"mờ σ 2,5",21: Double curve,11: Right-of-way at next intersection,23,25.6
+"mờ σ 2,5",18: General caution,26: Traffic signals,14,3.6
+"mờ σ 2,5",38: Keep right,40: Roundabout mandatory,14,2.0
+"mờ σ 2,5",40: Roundabout mandatory,34: Turn left ahead,12,13.3
+"mờ σ 2,5",6: End of speed limit (80km/h),42: End of no passing for vehicles over 3.5…,12,8.0
+"mờ σ 2,5",18: General caution,27: Pedestrians,9,2.3
+"mờ σ 2,5",12: Priority road,38: Keep right,9,1.3
+"mờ σ 2,5",6: End of speed limit (80km/h),32: End of all speed and passing limits,8,5.3
+"mờ σ 2,5",38: Keep right,37: Go straight or left,8,1.2
