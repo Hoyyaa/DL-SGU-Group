@@ -1,0 +1,69 @@
+% Mẫu so sánh layout: cùng 3 slide, đổi theme.
+% Biên dịch (đứng trong presentation/layouts/):
+%   pdflatex -jobname=metropolis "\def\THEME{metropolis}\input{sample.tex}"
+% THEME: metropolis, focus, SimplePlus, Madrid, minimal (tự viết, xem bên dưới)
+\documentclass[aspectratio=169,10pt,xcolor={table}]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{helvet}
+\usepackage{amsmath,graphicx,booktabs}
+\graphicspath{{../figures/}{../../docs/figures/}}
+\usefonttheme{professionalfonts}
+
+\def\minimal{minimal}
+\ifx\THEME\minimal
+  % ---- layout tự viết: nền trắng, vạch màu bên trái tiêu đề, chân trang mảnh
+  \definecolor{ink}{HTML}{1F2A44}\definecolor{acc}{HTML}{1592D0}
+  \setbeamertemplate{navigation symbols}{}
+  \setbeamercolor{normal text}{fg=ink}
+  \setbeamercolor{structure}{fg=acc}
+  \setbeamertemplate{frametitle}{\vskip4mm\hskip-2mm{\color{acc}\rule[-1mm]{1.2mm}{6mm}}\hskip2mm
+    {\usebeamerfont{frametitle}\bfseries\color{ink}\insertframetitle}\par
+    \ifx\insertframesubtitle\empty\else{\small\color{ink!60}\insertframesubtitle}\fi}
+  \setbeamertemplate{footline}{\hskip4mm{\tiny\color{ink!50}GTSRB -- Nhóm 3 \hfill\insertsection\hfill\insertframenumber}\hskip4mm\vskip3mm}
+  \setbeamertemplate{itemize item}{\color{acc}\textbullet}
+  \setbeamertemplate{title page}{\vskip8mm{\color{acc}\rule{18mm}{1.2mm}}\par\vskip4mm
+    {\Huge\bfseries\inserttitle\par}\vskip2mm{\large\color{ink!70}\insertsubtitle\par}\vskip8mm
+    {\small\insertauthor\par\insertinstitute\par\vskip2mm\insertdate}}
+\else
+  \usetheme{\THEME}
+\fi
+
+\title{Phân loại biển báo giao thông GTSRB}
+\subtitle{CNN nhỏ, ResNet-18 và độ bền với ảnh tối/mờ}
+\author{Trần Đình Hải \and Trần Công Minh \and Lê Thành Nhân}
+\institute{Trường Đại học Sài Gòn -- Khoa Công nghệ Thông tin}
+\date{Tháng 12 năm 2026}
+
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+
+\section{Phương pháp}
+\begin{frame}{Viên gạch 1: phép tích chập}
+  Mỗi điểm đầu ra = tổng (pixel $\times$ trọng số) trong ô $3\times3$, cộng trên mọi kênh:
+  \[ y_o(i,j) = \sum_{c}\sum_{u,v} w_{o,c}(u,v)\, x_c(i+u, j+v) \]
+  \begin{itemize}
+    \item \textbf{Nhìn cục bộ:} mỗi lần chỉ xem một ô nhỏ (cạnh, góc, vệt màu).
+    \item \textbf{Dùng chung bộ lọc:} một bộ lọc trượt khắp ảnh, lớp đầu chỉ cần 864 trọng số.
+    \item \textbf{Xếp tầng:} nét $\rightarrow$ hình $\rightarrow$ ``biển Stop''.
+  \end{itemize}
+  \begin{alertblock}{Ý chính}
+    CNN ít tham số hơn và nhận ra một mẫu hình ở bất kỳ vị trí nào.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Máy tính ``nhìn'' ảnh thế nào?}
+  \begin{columns}[c]
+    \column{0.58\textwidth}
+    \includegraphics[width=\linewidth]{pixels.png}
+    \column{0.42\textwidth}\small
+    \begin{tabular}{lr}\toprule
+      Lớp & Tham số \\\midrule
+      Khối 1 & 928 \\ Khối 2 & 18.560 \\ Khối 3 & 73.984 \\ FC & 5.547 \\\midrule
+      \textbf{Tổng} & \textbf{99.019} \\\bottomrule
+    \end{tabular}\par\vspace{2mm}
+    Ảnh là một bảng số: $3\times64\times64 = 12.288$ số.
+  \end{columns}
+\end{frame}
+\end{document}
