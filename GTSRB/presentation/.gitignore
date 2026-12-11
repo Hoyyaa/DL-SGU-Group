@@ -1,0 +1,16 @@
+# file tạm của LaTeX
+*.aux
+*.log
+*.nav
+*.snm
+*.toc
+*.out
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+_minted*/
+
+# PDF là sản phẩm biên dịch, tự build lại bằng latexmk
+*.pdf
