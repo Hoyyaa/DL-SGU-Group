@@ -1,0 +1,1124 @@
+% =====================================================================
+% Slide thuyết trình đồ án GTSRB, bố cục theo mẫu slide_paper_present_sample.pdf (thư mục Drive DL-Course)
+%   - khổ 4:3, logo góc trái, dòng tên đơn vị nhỏ ở giữa trên cùng
+%   - tiêu đề mục đánh số, chữ in hoa xanh dương có bóng
+%   - dải sọc 4 màu ở chân trang, số trang góc phải; trang bìa và trang cảm ơn có khối màu hai bên
+%
+% Trình tự: bài toán -> dữ liệu -> tiền xử lý -> CNN, ResNet-18 -> huấn luyện, gỡ lỗi -> kết quả, RQ -> kết luận.
+% Bản trước (main_v1.tex) giữ lại để tham khảo.
+%
+% Biên dịch: pdfLaTeX, đứng trong thư mục presentation/ (latexmk -pdf main.tex). Xem README.md.
+% Hình: ../docs/figures/ (notebook) và figures/ (python presentation/make_figures.py).
+% Số liệu: results/eda_summary.json, results/test_summary.csv, results/main_table.csv,
+%          results/training_summary.csv, results/e1_s*/log.csv (chạy thật, 3 seed 42/43/44).
+% Chữ đỏ \todo{...} là phần nhóm tự điền.
+% =====================================================================
+\documentclass[aspectratio=43,10pt,xcolor={table}]{beamer}
+
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}          % bảng mã tiếng Việt (gói vntex, có sẵn trên Overleaf/TeX Live/MiKTeX)
+\usepackage[vietnamese]{babel}
+\usepackage{helvet}               % Helvetica (sans) gần với Calibri của mẫu, co giãn mọi cỡ chữ
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{pifont}
+
+\usefonttheme{professionalfonts}
+
+\graphicspath{{figures/}{../docs/figures/}{./}}
+
+% ---------------------------------------------------------------- màu (lấy theo mẫu)
+\definecolor{sguBlue}{HTML}{1592D0}    % tiêu đề slide
+\definecolor{sguTeal}{HTML}{3A9E7E}    % dòng phụ trên trang bìa
+\definecolor{accGreen}{HTML}{5B8C1E}   % nhấn mạnh trong câu (như "Classification Branch")
+\definecolor{caseBlue}{HTML}{1A3BE0}   % tiêu đề nhỏ có dấu hình thoi bốn cánh (\ding{118})
+\definecolor{stBlue}{HTML}{7AB0D4}
+\definecolor{stGreen}{HTML}{A2C35A}
+\definecolor{stYellow}{HTML}{F2BF4A}
+\definecolor{stPink}{HTML}{F0719B}
+\definecolor{bandBg}{HTML}{DDF2FB}
+\definecolor{tabHead}{HTML}{4F67C9}
+\definecolor{tabRow1}{HTML}{CFD5EE}
+\definecolor{tabRow2}{HTML}{E8EBF7}
+\definecolor{bestGreen}{HTML}{2E9E2E}
+
+% ---------------------------------------------------------------- thông tin chung
+\newcommand{\donvi}{Trường Đại học Sài Gòn -- Khoa Công nghệ Thông tin}  % sửa nếu cần
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+% ---------------------------------------------------------------- khung nền
+% #1: phần vẽ thêm (khối màu ở trang bìa / trang cảm ơn)
+\newcommand{\sgubg}[1][]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    #1
+    \IfFileExists{logo_sgu.png}{%   chưa có logo thì bỏ qua, không báo lỗi
+      \node[anchor=north west, inner sep=0] at ({3mm},{\paperheight-2mm})
+        {\includegraphics[height=11mm]{logo_sgu.png}};}{}
+    \fill[bandBg] (0,0) rectangle (\paperwidth,4mm);
+    \foreach \col [count=\i] in {stBlue,stGreen,stYellow,stPink}
+      \draw[\col, line width=0.8pt] (0,{4.9mm-\i*0.8mm}) -- (\paperwidth,{4.9mm-\i*0.8mm});
+    \node[anchor=east, font=\fontsize{7}{8}\selectfont] at ({\paperwidth-4mm},{1.1mm}) {\insertframenumber};
+  \end{tikzpicture}}
+
+% Bốn khối màu hai bên. #1: bề rộng khối
+\newcommand{\sideblocks}[1]{%
+  \foreach \col [count=\i] in {stBlue,stGreen,stYellow,stPink}{
+    \fill[\col] (0,{\paperheight*(0.80-0.088*\i)}) rectangle ++(#1,{0.066*\paperheight});
+    \fill[\col] ({\paperwidth-#1},{\paperheight*(0.80-0.088*\i)}) rectangle ++(#1,{0.066*\paperheight});
+  }}
+
+\setbeamertemplate{background}{\sgubg}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{%
+  \vskip2mm\centering{\fontsize{6.5}{8}\selectfont\color{black!45}\donvi}\par}
+\setbeamertemplate{footline}{\vspace*{6mm}}
+
+% Tiêu đề slide: in hoa, đậm, xanh dương, có bóng xám
+\newcommand{\shadowtext}[1]{%
+  \begin{tikzpicture}[baseline=(t.base)]
+    \node[text=black!28, inner sep=0] at (0.6pt,-0.7pt) {#1};
+    \node[text=sguBlue, inner sep=0] (t) at (0,0) {#1};
+  \end{tikzpicture}}
+\setbeamerfont{frametitle}{size=\LARGE, series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \vskip1mm\centering\usebeamerfont{frametitle}\shadowtext{\insertframetitle}\par\vskip1mm}
+
+% Gạch đầu dòng như mẫu: • rồi –
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{itemize item}{fg=black}
+\setbeamercolor{itemize subitem}{fg=black}
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{itemize subitem}{--}
+\setbeamertemplate{itemize subsubitem}{\textbullet}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+
+% Nhấn mạnh và tiêu đề nhỏ
+\newcommand{\hl}[1]{{\color{accGreen}\bfseries #1}}
+\newcommand{\case}[1]{{\color{caseBlue}\bfseries\ding{118}\ #1}}
+\newcommand{\best}[1]{{\color{bestGreen}\bfseries #1}}
+\newcommand{\sd}[1]{{\fontsize{6}{7}\selectfont$\pm$#1}}
+
+% Bảng kiểu mẫu: hàng đầu xanh đậm chữ trắng, các hàng xen màu, kẻ trắng
+\newenvironment{sgutable}[1]{%
+  \arrayrulecolor{white}\setlength{\arrayrulewidth}{1pt}%
+  \renewcommand{\arraystretch}{1.3}\rowcolors{2}{tabRow1}{tabRow2}%
+  \begin{tabular}{#1}}{\end{tabular}}
+\newcommand{\hd}[1]{\textcolor{white}{\bfseries #1}}
+
+% Mục lục kiểu mẫu: hình thoi hai màu, đường chấm, chấm tròn cuối
+\newcommand{\agenda}{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \foreach \txt/\col [count=\i] in {Giới thiệu/bandBg, Nghiên cứu liên quan/stBlue,
+        Phương pháp/stGreen, Thực nghiệm và thảo luận/stYellow, Kết luận/stPink}{
+      \pgfmathsetmacro{\y}{-\i*12.5}
+      \fill[gray] (0,\y+4) -- (-4,\y) -- (0,\y-4) -- cycle;
+      \fill[\col] (0,\y+4) -- (4,\y) -- (0,\y-4) -- cycle;
+      \draw[black!60, dotted, line width=1pt] (5,\y) -- (102,\y);
+      \fill[black!60] (102,\y) circle (0.7);
+      \node[anchor=south west, font=\Large] at (6,\y+0.6) {\i.\quad \txt};
+    }
+  \end{tikzpicture}}
+
+% Khối trong sơ đồ
+\tikzset{
+  box/.style={draw=sguBlue, fill=sguBlue!8, rounded corners=2pt, align=center,
+              font=\footnotesize, minimum height=7mm, inner sep=2pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, color=black!70},
+}
+
+
+% ---------------------------------------------------------------- thêm cho bản kể chuyện
+% Hộp "ý chính" cuối slide và câu hỏi chuyển sang slide sau
+\newcommand{\chot}[1]{%
+  \par\vspace{1mm}\begin{tikzpicture}
+    \node[fill=bandBg, draw=sguBlue!60, rounded corners=2pt, inner sep=3pt, text width=0.94\linewidth,
+          font=\footnotesize, align=left] {\textbf{\color{sguBlue}Nhận xét:} #1};
+  \end{tikzpicture}\par}
+\newcommand{\tieptheo}[1]{\par\vfill{\raggedleft\footnotesize\itshape\color{black!60}$\rightarrow$ #1\par}}
+% Khối 3D cho kiến trúc: x, dày, cao (mm), màu
+\newcommand{\cuboid}[4]{%
+  \begin{scope}[shift={(#1,0)}]
+    \fill[#4!30, draw=#4!70!black, line width=0.4pt] (0,{-#3/2}) rectangle (#2,{#3/2});
+    \fill[#4!15, draw=#4!70!black, line width=0.4pt] (0,{#3/2}) -- ++(2.2,1.6) -- ++(#2,0) -- (#2,{#3/2}) -- cycle;
+    \fill[#4!50, draw=#4!70!black, line width=0.4pt] (#2,{-#3/2}) -- ++(2.2,1.6) -- ++(0,#3) -- (#2,{#3/2}) -- cycle;
+  \end{scope}}
+% =====================================================================
+\begin{document}
+
+% ------------------------------------------------------------- bìa
+{\setbeamertemplate{background}{\sgubg[\sideblocks{5mm}]}
+\begin{frame}
+  \centering
+  \vspace*{5mm}
+  {\color{sguTeal}\bfseries\Large Đồ án môn Học sâu\par}
+  \vspace{2mm}
+  {\color{sguBlue}\bfseries\fontsize{22}{27}\selectfont
+    Phân loại biển báo giao thông GTSRB\par}
+  \vspace{1mm}
+  {\color{sguBlue}\bfseries\large CNN nhỏ, ResNet-18 và độ bền với ảnh tối/mờ\par}
+  \vspace{4mm}
+  \begin{tabular}{rl}
+    \textbf{Giảng viên hướng dẫn:} & TS. Đỗ Như Tài \\[1mm]
+    \textbf{Nhóm thực hiện:}       & Trần Đình Hải - 3123580011 \\
+                                   & Trần Công Minh - 3123580026 \\
+                                   & Lê Thành Nhân - 3123580031 \\
+  \end{tabular}
+  \par\vspace{4mm}
+  {\small \donvi\par}
+  \vspace{3mm}
+  {\bfseries Tháng 12 năm 2026\par}
+\end{frame}}
+
+% ------------------------------------------------------------- mục lục
+\begin{frame}{Nội dung}
+  \vspace{2mm}
+  \hspace*{4mm}\agenda
+\end{frame}
+
+% =====================================================================
+% 1. GIỚI THIỆU
+% =====================================================================
+\begin{frame}{1. GIỚI THIỆU}
+  \case{BỐI CẢNH VÀ Ý NGHĨA}\par\vspace{2mm}
+  \begin{itemize}
+    \item Nhận dạng biển báo giao thông (Traffic Sign Recognition, TSR) là một thành phần của
+      \textbf{hệ thống hỗ trợ người lái (ADAS)} và \textbf{xe tự hành}:
+      \begin{itemize}
+        \item thông báo tốc độ tối đa, cảnh báo nguy hiểm phía trước;
+        \item cung cấp thông tin luật giao thông cho bộ lập kế hoạch di chuyển.
+      \end{itemize}
+    \item Yêu cầu đối với mô-đun TSR:
+      \begin{itemize}
+        \item \textbf{chính xác} trên mọi loại biển, kể cả loại ít gặp;
+        \item \textbf{nhanh}, chạy được theo thời gian thực;
+        \item \textbf{ổn định} khi điều kiện chụp kém: thiếu sáng, nhòe do chuyển động.
+      \end{itemize}
+    \item Đồ án tập trung vào khâu \hl{phân loại}: biển đã được định vị, cần xác định đó là loại biển nào.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{1. GIỚI THIỆU}
+  \case{PHÁT BIỂU BÀI TOÁN}\par\vspace{3mm}
+  \centering
+  \begin{tikzpicture}
+    \node[inner sep=0] (img) {\includegraphics[height=19mm]{example.png}};
+    \node[below=1mm of img, font=\scriptsize, align=center] {ảnh biển báo (ROI)\\$3\times64\times64$};
+    \node[box, right=10mm of img, minimum width=22mm, minimum height=13mm, fill=stYellow!25,
+          draw=stYellow!80!black] (m) {\textbf{Mô hình $f_\theta$}\\CNN};
+    \node[box, right=10mm of m, text width=24mm, align=left, font=\scriptsize] (o)
+      {$p_0, p_1, \ldots, p_{42}$\\$\sum_k p_k = 1$\\$\hat y = \arg\max_k p_k$};
+    \draw[arr] (img) -- node[above, font=\scriptsize]{đầu vào} (m);
+    \draw[arr] (m) -- node[above, font=\scriptsize]{đầu ra} (o);
+  \end{tikzpicture}\par\vspace{2mm}
+  \raggedright\small
+  \begin{itemize}
+    \item \textbf{Loại bài toán:} phân loại ảnh có giám sát, $K = 43$ lớp, nhãn $y \in \{0, \ldots, 42\}$.
+    \item \textbf{Đầu vào:} ảnh RGB đã cắt theo khung bao biển báo (ROI) và đưa về $64\times64$:
+      $x \in [0,1]^{3\times64\times64}$.
+    \item \textbf{Mô hình:} hàm $f_\theta$ với tham số $\theta$ được học từ tập ảnh đã gán nhãn.
+    \item \textbf{Đầu ra:} vector xác suất trên 43 lớp; nhãn dự đoán là lớp có xác suất lớn nhất,
+      xác suất đó cho biết độ tin cậy.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{1. GIỚI THIỆU}
+  \case{THÁCH THỨC CỦA DỮ LIỆU}\par\vspace{1mm}
+  \small
+  \begin{itemize}
+    \item \textbf{Chiếu sáng và độ nét:} 28,9\% ảnh có độ sáng trung bình dưới 0,2 (thang 0--1);
+      nhiều ảnh bị nhòe do xe di chuyển.
+    \item \textbf{Kích thước nhỏ:} cạnh vùng biển báo có trung vị 33,5 pixel; 86,6\% nhỏ hơn 64 pixel.
+    \item \textbf{Mất cân bằng lớp:} lớp nhiều nhất 2.250 ảnh, lớp ít nhất 210 ảnh (chênh 10,7 lần).
+    \item \textbf{Lớp tương tự nhau:} biển tốc độ chỉ khác chữ số; biển cảnh báo tam giác chỉ khác hình vẽ bên trong.
+    \item \textbf{Ảnh gần trùng lặp:} mỗi biển được ghi thành một chuỗi khoảng 30 khung hình liên tiếp
+      (gọi là \textit{track}).
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.92\linewidth]{hard_cases.png}\par
+  {\scriptsize Ví dụ trong tập val: ảnh tối, ảnh mờ, và hai cặp lớp dễ nhầm.}
+\end{frame}
+
+\begin{frame}{1. GIỚI THIỆU}
+  \case{CÂU HỎI NGHIÊN CỨU}\par\vspace{1mm}
+  \small
+  Các mô hình CNN đã đạt độ chính xác rất cao trên GTSRB. Đồ án không nhằm vượt kết quả đó mà
+  đặt ba câu hỏi về \textbf{yếu tố tạo nên hiệu năng} và \textbf{độ bền} của mô hình:\par\vspace{2mm}
+  \centering\footnotesize
+  \begin{sgutable}{|c|p{0.52\linewidth}|p{0.27\linewidth}|}
+    \rowcolor{tabHead}
+    \hd{RQ} & \hd{Câu hỏi} & \hd{So sánh} \\
+    RQ1 & ResNet-18 có cho Macro-F1 cao hơn CNN nhỏ (SmallCNN) không? & E2 vs E1 (ảnh gốc) \\
+    RQ2 & Bỏ skip connection có làm giảm Macro-F1 của mạng 18 lớp không? & E2 vs E6 (ảnh gốc) \\
+    RQ3 & Augmentation độ sáng, làm mờ có giúp mô hình bền hơn với ảnh tối, ảnh mờ không? & E2 vs E3, E4, E5 \\
+  \end{sgutable}\par\vspace{2mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Độ đo chính: \textbf{Macro-F1}, lấy trung bình trên 3 seed (42, 43, 44).
+    \item Tiêu chí kết luận được cố định trong \texttt{docs/RQ.md} \textbf{trước khi} chấm tập test.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{1. GIỚI THIỆU}
+  \case{ĐÓNG GÓP VÀ PHẠM VI}\par\vspace{1mm}
+  \small
+  \textbf{Đóng góp}
+  \begin{itemize}
+    \item Quy trình dữ liệu chống rò rỉ: chia train/val theo track; tập test chỉ dùng một lần ở cuối.
+    \item Sáu cấu hình thí nghiệm E1--E6, mỗi cấu hình chỉ khác cấu hình gốc một yếu tố;
+      mỗi cấu hình chạy 3 seed, tổng cộng 18 lần huấn luyện.
+    \item Đánh giá độ bền trên 7 điều kiện ảnh (gốc, 3 mức tối, 3 mức mờ) đã cố định trước.
+    \item Phân tích bổ sung (gradient theo độ sâu, ma trận nhầm lẫn, Grad-CAM); mã nguồn có 56 hàm kiểm thử tự động.
+  \end{itemize}
+  \textbf{Phạm vi}
+  \begin{itemize}
+    \item Phân loại ảnh biển báo đã cắt sẵn; không giải bài toán phát hiện biển trong ảnh toàn cảnh.
+    \item Không đề xuất kiến trúc mới; ảnh tối và mờ được tạo bằng phép biến đổi, không phải ảnh chụp thật.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+% 2. NGHIÊN CỨU LIÊN QUAN
+% =====================================================================
+\begin{frame}{2. NGHIÊN CỨU LIÊN QUAN}
+  \case{BỘ DỮ LIỆU GTSRB\textsuperscript{1}}\par\vspace{1mm}
+  \begin{columns}[T]
+    \column{0.40\textwidth}
+    \footnotesize
+    \begin{sgutable}{|l|r|}
+      \rowcolor{tabHead}
+      \hd{Thông tin} & \hd{Giá trị} \\
+      Số lớp & 43 \\
+      Ảnh huấn luyện & 39.209 \\
+      Ảnh kiểm tra & 12.630 \\
+      Số track (huấn luyện) & 1.307 \\
+      Ảnh mỗi track & $\approx$ 30 \\
+      Kích thước ảnh gốc & 25--266 px \\
+    \end{sgutable}\par\vspace{2mm}
+    Ảnh được trích từ video quay trên xe chạy ở Đức. Mỗi ảnh kèm tọa độ khung bao (ROI) của biển báo.
+    \column{0.60\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{classes_grid.png}\par
+    {\scriptsize Một ảnh đại diện cho mỗi lớp (số là mã lớp)}
+  \end{columns}
+  \vfill
+  {\tiny [1] J. Stallkamp, M. Schlipsing, J. Salmen, C. Igel, ``Man vs. computer: Benchmarking machine learning
+  algorithms for traffic sign recognition,'' \textit{Neural Networks}, vol. 32, pp. 323--332, 2012.\par}
+\end{frame}
+
+\begin{frame}{2. NGHIÊN CỨU LIÊN QUAN}
+  \case{CÁC KẾT QUẢ ĐÃ CÔNG BỐ TRÊN GTSRB}\par\vspace{1mm}
+  \centering\footnotesize
+  \begin{sgutable}{|c|l|r|}
+    \rowcolor{tabHead}
+    \hd{Năm} & \hd{Phương pháp} & \hd{Accuracy test} \\
+    2011 & Random Forests\textsuperscript{1} & 96,14\% \\
+    2011 & CNN đa tỉ lệ (Sermanet \& LeCun)\textsuperscript{2} & 98,31\% \\
+    2011 & \textbf{Con người} (trung bình người tham gia)\textsuperscript{1} & \textbf{98,84\%} \\
+    2012 & Tổ hợp nhiều CNN, MCDNN (Cireşan và cs.)\textsuperscript{3} & 99,46\% \\
+    2018 & CNN kết hợp Spatial Transformer (Arcos-García và cs.)\textsuperscript{4} & 99,71\% \\
+  \end{sgutable}\par\vspace{1mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Từ năm 2011, các phương pháp dựa trên CNN đã cho độ chính xác cao hơn mức của con người
+      trong thí nghiệm của Stallkamp và cs.
+    \item Các kết quả trên đo bằng \textit{accuracy} trên ảnh gốc. Đồ án dùng \textit{Macro-F1} và
+      xét thêm ảnh bị làm tối, làm mờ, nên không so sánh trực tiếp với bảng này.
+  \end{itemize}
+  \vfill
+  {\tiny [2] P. Sermanet, Y. LeCun, ``Traffic sign recognition with multi-scale convolutional networks,'' IJCNN, 2011.
+  [3] D. Cireşan, U. Meier, J. Masci, J. Schmidhuber, ``Multi-column deep neural network for traffic sign
+  classification,'' \textit{Neural Networks}, vol. 32, pp. 333--338, 2012.
+  [4] Á. Arcos-García, J. Álvarez-García, L. Soria-Morillo, ``Deep neural network for traffic sign recognition
+  systems: An analysis of spatial transformers and stochastic optimisation methods,'' \textit{Neural Networks},
+  vol. 99, pp. 158--165, 2018.\par}
+\end{frame}
+
+\begin{frame}{2. NGHIÊN CỨU LIÊN QUAN}
+  \case{CƠ SỞ CHO CÁC CÂU HỎI NGHIÊN CỨU}\par\vspace{2mm}
+  \small
+  \begin{itemize}
+    \item \textbf{Mạng phần dư (ResNet), He và cs.\textsuperscript{5}:} thêm đường tắt cộng đầu vào vào
+      đầu ra của mỗi khối, giúp huấn luyện được mạng rất sâu.
+      Kết quả gốc trên ImageNet với mạng hàng chục đến hàng trăm lớp.\\
+      $\Rightarrow$ \hl{RQ1, RQ2}: ở bài toán ảnh nhỏ $64\times64$ và mạng 18 lớp, độ sâu và đường tắt
+      đóng góp bao nhiêu?
+    \item \textbf{Độ bền với nhiễu thường gặp, Hendrycks và Dietterich\textsuperscript{6}:} mô hình có
+      độ chính xác cao trên ảnh sạch vẫn giảm mạnh khi ảnh bị mờ, tối, nhiễu; đề xuất đánh giá theo
+      nhiều mức độ.\\
+      $\Rightarrow$ \hl{RQ3}: augmentation độ sáng và làm mờ có giảm được mức suy giảm này không?
+    \item \textbf{Data augmentation:} biến đổi ảnh huấn luyện mà giữ nguyên nhãn, là kỹ thuật chuẩn
+      để tăng khả năng tổng quát hóa của CNN.
+  \end{itemize}
+  \vfill
+  {\tiny [5] K. He, X. Zhang, S. Ren, J. Sun, ``Deep residual learning for image recognition,'' CVPR, 2016.
+  [6] D. Hendrycks, T. Dietterich, ``Benchmarking neural network robustness to common corruptions and
+  perturbations,'' ICLR, 2019.\par}
+\end{frame}
+
+% =====================================================================
+% 3. PHƯƠNG PHÁP
+% =====================================================================
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{TỔNG QUAN QUY TRÌNH}\par\vspace{4mm}
+  \centering
+  \begin{tikzpicture}[node distance=6mm and 5mm, st/.style={box, text width=26mm, minimum height=11mm}]
+    \node[st] (a) {Ảnh GTSRB\\(39.209 ảnh)};
+    \node[st, right=of a] (b) {Cắt ROI,\\đổi cỡ $64\times64$};
+    \node[st, right=of b] (c) {Chia train/val\\theo track};
+    \node[st, below=of c, fill=stGreen!20, draw=stGreen!70!black] (d) {Augmentation\\(chỉ tập train)};
+    \node[st, left=of d, fill=stYellow!25, draw=stYellow!80!black] (e) {Mô hình: SmallCNN,\\ResNet-18, Plain-18};
+    \node[st, left=of e] (f) {Chọn checkpoint\\theo Macro-F1 val};
+    \node[st, below=of e, text width=58mm, fill=stPink!18, draw=stPink!80!black] (g)
+      {Đánh giá trên tập test (một lần): ảnh gốc, 3 mức tối, 3 mức mờ};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \draw[arr] (d) -- (e); \draw[arr] (e) -- (f);
+    \draw[arr] (f.south) |- (g.west);
+  \end{tikzpicture}\par\vspace{4mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Mọi mô hình dùng chung dữ liệu, cách chia tập, số epoch và 3 seed.
+    \item Tập test chỉ được đọc trong \texttt{evaluate.py}, sau khi đã khóa mã nguồn thí nghiệm (tag \texttt{exp-v1}).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{BIỂU DIỄN ẢNH SỐ}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=0.9\linewidth]{pixels.png}\par
+  \raggedright\small
+  \begin{itemize}
+    \item Ảnh số là một lưới điểm ảnh (\textit{pixel}); ảnh $64\times64$ có 4.096 pixel.
+    \item Mỗi pixel gồm 3 thành phần màu đỏ (R), lục (G), lam (B), mỗi thành phần là số nguyên
+      từ 0 đến 255, tức $256^3 \approx 16{,}7$ triệu màu.
+    \item Ví dụ trong hình: (255, 255, 251) là màu gần trắng của chữ STOP; (221, 102, 77) là màu đỏ của nền biển.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{TIỀN XỬ LÝ: CẮT ROI VÀ ĐỔI KÍCH THƯỚC}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=0.6\linewidth]{roi_examples.png}\par
+  \raggedright\small
+  \begin{itemize}
+    \item \textbf{Cắt ROI:} giữ lại vùng biển báo theo khung bao có sẵn, loại bỏ phần nền xung quanh.
+    \item \textbf{Đổi cỡ về $64\times64$} (nội suy song tuyến): mạng cần đầu vào cùng kích thước.
+      Biển gốc có cạnh trung vị khoảng 33 pixel, nên $64\times64$ không làm mất chi tiết,
+      đồng thời đủ nhẹ để huấn luyện trên GPU GTX 1650.
+    \item Ảnh sau xử lý được lưu thành file cache \texttt{.npz} để không phải đọc lại ảnh gốc mỗi epoch.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{TENSOR ĐẦU VÀO VÀ CHUẨN HÓA}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=0.92\linewidth]{channels.png}\par
+  \raggedright\small
+  \begin{itemize}
+    \item Tách ba kênh màu, ảnh trở thành tensor kích thước $3\times64\times64$ (12.288 giá trị).
+      Một lô 64 ảnh là tensor $64\times3\times64\times64$.
+    \item Đưa giá trị về đoạn $[0,1]$: \quad $x = p/255$ (thực hiện trong DataLoader).
+    \item Chuẩn hóa theo từng kênh, đặt \textbf{bên trong mô hình}:
+      \[ \hat x_c = \frac{x_c - \mu_c}{\sigma_c},\qquad
+         \mu = (0{,}355;\ 0{,}316;\ 0{,}334),\ \ \sigma = (0{,}272;\ 0{,}256;\ 0{,}266) \]
+      với $\mu, \sigma$ tính trên tập train.
+    \item Nhờ đó phép làm tối $x \mapsto \alpha x$ luôn được áp lên độ sáng thực của ảnh, trước bước chuẩn hóa.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{CHIA TẬP DỮ LIỆU}\par\vspace{1mm}
+  \centering\footnotesize
+  \begin{sgutable}{|l|r|r|p{0.46\linewidth}|}
+    \rowcolor{tabHead}
+    \hd{Tập} & \hd{Số ảnh} & \hd{Số track} & \hd{Vai trò} \\
+    Train & 31.379 & 1.046 & cập nhật trọng số mô hình \\
+    Validation & 7.830 & 261 & chọn siêu tham số (lr, weight decay) và checkpoint \\
+    Test & 12.630 & -- & đánh giá cuối cùng, chỉ dùng một lần \\
+  \end{sgutable}\par\vspace{1mm}
+  \includegraphics[width=0.9\linewidth]{track_example.png}\par
+  {\scriptsize Các khung hình trong cùng một track gần như giống hệt nhau}\par\vspace{1mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Nếu chia ngẫu nhiên theo từng ảnh, các khung hình của cùng một track sẽ nằm ở cả train lẫn val,
+      làm điểm val cao hơn thực tế (\textbf{rò rỉ dữ liệu}).
+    \item Vì vậy nhóm chia theo \textbf{track}: 80\% track mỗi lớp cho train, 20\% cho val, cố định với \texttt{split\_seed = 0}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{PHÂN BỐ TRAIN/VAL THEO LỚP}\par\vspace{2mm}
+  \centering
+  \includegraphics[width=\linewidth]{split_counts.png}\par\vspace{1mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Tỉ lệ val trong từng lớp nằm trong khoảng 14--25\% (trung vị 20\%), do mỗi track là một khối không chia nhỏ.
+    \item Phân bố lớp lệch rõ: 8 lớp có hơn 1.500 ảnh (các biển tốc độ 30--80, \textit{Yield}, \textit{Priority road},
+      \textit{Keep right}...), trong khi 9 lớp có dưới 300 ảnh.
+    \item Đây là lý do chọn Macro-F1 làm độ đo chính (mục Độ đo đánh giá).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{DATA AUGMENTATION}\par\vspace{1mm}
+  \small
+  Mỗi lần lấy một ảnh train, áp các phép biến đổi ngẫu nhiên giữ nguyên nhãn:
+  hình học, rồi độ sáng, rồi làm mờ. Tập val và test không dùng augmentation.\par\vspace{1mm}
+  \centering\footnotesize
+  \begin{sgutable}{|l|l|l|}
+    \rowcolor{tabHead}
+    \hd{Phép biến đổi} & \hd{Tham số} & \hd{Công thức} \\
+    Hình học (affine) & xoay $\pm10^\circ$, dịch 10\%, tỉ lệ 0,9--1,1 & $\mathbf{u}' = s\,R(\theta)\,\mathbf{u} + \mathbf{t}$ \\
+    Độ sáng & hệ số $b \in [0{,}5;\ 1{,}3]$, xác suất 0,5 & $x' = b \cdot x$ \\
+    Làm mờ Gauss & kernel $11\times11$, $\sigma\in[0{,}1;\ 1{,}5]$, xác suất 0,5 & $x' = G_\sigma * x$ \\
+  \end{sgutable}\par\vspace{1mm}
+  \raggedright
+  Trong đó $G_\sigma(u,v) = \frac{1}{Z}\exp\!\big(-\frac{u^2+v^2}{2\sigma^2}\big)$, $Z$ là hằng số để tổng trọng số bằng 1.\par
+  \centering
+  \includegraphics[width=0.56\linewidth]{aug_examples.png}\par
+  {\scriptsize Minh họa với giá trị cố định; khi huấn luyện, tham số được lấy ngẫu nhiên trong các khoảng trên.}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{LÝ DO CHỌN THAM SỐ AUGMENTATION}\par\vspace{2mm}
+  \small
+  \begin{itemize}
+    \item \textbf{Biến đổi hình học nhỏ} ($\pm10^\circ$, dịch 10\%): mô phỏng góc nhìn lệch và biển không nằm giữa khung.
+      Biến đổi lớn hơn có thể đẩy một phần ký hiệu ra ngoài ảnh.
+    \item \textbf{Độ sáng 0,5--1,3:} dữ liệu gốc đã có nhiều ảnh tối (28,9\% ảnh có độ sáng dưới 0,2),
+      nên khoảng biến đổi gồm cả làm tối lẫn làm sáng.
+    \item \textbf{Làm mờ $\sigma$ 0,1--1,5:} 27,2\% ảnh gốc có độ nét thấp hơn mức trung vị của ảnh
+      sau khi làm mờ với $\sigma = 1$, tức ảnh mờ xuất hiện tự nhiên trong dữ liệu.
+    \item \textbf{Xác suất 0,5:} một nửa số lần mô hình vẫn nhận ảnh không đổi độ sáng, độ nét.
+    \item \textbf{Không lật ngang:} lật ảnh biến biển ``rẽ trái'' thành ``rẽ phải'', làm sai nhãn.
+  \end{itemize}
+  \chot{các khoảng tham số được chọn từ thống kê của dữ liệu huấn luyện, không dựa trên điểm test.}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{ĐIỀU KIỆN ĐÁNH GIÁ ĐỘ BỀN}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=0.84\linewidth]{conditions_examples.png}\par\vspace{1mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Augmentation lúc huấn luyện là ngẫu nhiên; khi chấm điểm, mỗi điều kiện dùng \textbf{một mức cố định}
+      cho mọi ảnh test, để các mô hình được so sánh trên cùng dữ liệu.
+    \item \textbf{Làm tối:} $x' = \alpha x$ với $\alpha$ = 0,70; 0,55; 0,35.\quad
+      \textbf{Làm mờ:} Gauss với $\sigma$ = 1,0; 1,5; 2,5, kernel cỡ $2\lceil3\sigma\rceil+1$.
+    \item Mức $\times0{,}35$ và $\sigma = 2{,}5$ nằm ngoài khoảng augmentation, dùng để xét khả năng ngoại suy.
+    \item Các mức được cố định trong mã nguồn trước khi chấm test.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{MẠNG NƠ-RON TÍCH CHẬP (CNN)}\par\vspace{2mm}
+  \small
+  \textbf{Hạn chế của mạng kết nối đầy đủ (MLP)} khi xử lý ảnh:
+  \begin{itemize}
+    \item Nối 12.288 giá trị đầu vào với một lớp 512 nơ-ron cần $12.288 \times 512 \approx 6{,}3$ triệu trọng số.
+    \item Mỗi trọng số gắn với một vị trí cố định, nên cùng một biển dịch đi vài pixel được xem như mẫu khác.
+  \end{itemize}
+  \textbf{Ba đặc điểm của CNN:}
+  \begin{itemize}
+    \item \textbf{Kết nối cục bộ:} mỗi nơ-ron chỉ nhìn một vùng nhỏ $3\times3$ (cạnh, góc, mảng màu).
+    \item \textbf{Chia sẻ trọng số:} cùng một bộ lọc được áp lên mọi vị trí trong ảnh.
+      Lớp tích chập đầu của SmallCNN chỉ có $3\cdot3\cdot3\cdot32 = 864$ trọng số.
+    \item \textbf{Phân cấp đặc trưng:} các lớp đầu học đặc trưng đơn giản (cạnh, màu),
+      các lớp sau tổ hợp thành hình dạng và ký hiệu.
+  \end{itemize}
+  Một khối CNN cơ bản gồm: \textbf{tích chập $\rightarrow$ BatchNorm $\rightarrow$ ReLU $\rightarrow$ pooling}.
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{PHÉP TÍCH CHẬP}\par\vspace{1mm}
+  \small
+  Giá trị đầu ra tại vị trí $(i,j)$ của kênh $o$ là tổng có trọng số trên vùng $k\times k$ của mọi kênh đầu vào:
+  \[
+    y_{o}(i,j) = b_o + \sum_{c=1}^{C_{in}} \sum_{u=-1}^{1} \sum_{v=-1}^{1} w_{o,c}(u,v)\; x_c(i+u,\, j+v)
+  \]
+  \textbf{Ví dụ} với bộ lọc phát hiện cạnh dọc (bên trái sáng, bên phải tối):
+  \[
+    \underbrace{\begin{bmatrix} 9 & 5 & 1\\ 8 & 5 & 1\\ 9 & 4 & 0 \end{bmatrix}}_{\text{vùng ảnh}}
+    \odot
+    \underbrace{\begin{bmatrix} 1 & 0 & -1\\ 1 & 0 & -1\\ 1 & 0 & -1 \end{bmatrix}}_{\text{bộ lọc}}
+    \;\Rightarrow\; (9-1)+(8-1)+(9-0) = 24
+  \]
+  Với vùng ảnh đồng màu, kết quả bằng 0. Trượt bộ lọc trên toàn ảnh cho một \textbf{bản đồ đặc trưng} (feature map).\par\vspace{1mm}
+  {\footnotesize Kích thước đầu ra $\lfloor (H + 2p - k)/s \rfloor + 1$ (với $k=3,\ p=1,\ s=1$: giữ nguyên);
+  số tham số $k \cdot k \cdot C_{in} \cdot C_{out}$. Trọng số $w$ được học từ dữ liệu.\par}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{BATCH NORMALIZATION VÀ HÀM KÍCH HOẠT RELU}\par\vspace{1mm}
+  \small
+  \textbf{Batch Normalization (BN):} chuẩn hóa từng kênh theo thống kê của lô $B$, rồi co giãn lại bằng tham số học được:
+  \[
+    \hat a = \frac{a - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \qquad y = \gamma\,\hat a + \beta
+  \]
+  BN giúp phân phối đầu vào của các lớp ổn định hơn, cho phép dùng learning rate lớn hơn và hội tụ nhanh hơn.
+  Mỗi kênh có 2 tham số $\gamma, \beta$.\par\vspace{2mm}
+  \textbf{ReLU:}
+  \[
+    \mathrm{ReLU}(z) = \max(0, z), \qquad \text{ví dụ: } (-3;\ 0{,}5;\ 2) \mapsto (0;\ 0{,}5;\ 2)
+  \]
+  \begin{itemize}
+    \item Đưa tính phi tuyến vào mạng. Nếu không có hàm kích hoạt, nhiều lớp tích chập xếp chồng
+      vẫn tương đương một phép biến đổi tuyến tính.
+    \item Đạo hàm bằng 1 trên miền dương, giúp gradient truyền ngược qua nhiều lớp ít bị suy giảm.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{POOLING VÀ GLOBAL AVERAGE POOLING}\par\vspace{1mm}
+  \small
+  \textbf{Max pooling $2\times2$:} lấy giá trị lớn nhất trong mỗi ô $2\times2$, kích thước giảm một nửa:
+  \[
+    \begin{bmatrix} 1 & \mathbf{3} & 2 & 0\\ 0 & 2 & \mathbf{4} & 1\\ \mathbf{5} & 1 & 0 & \mathbf{2}\\ 2 & 0 & 1 & 1 \end{bmatrix}
+    \;\xrightarrow{\ \max 2\times2\ }\;
+    \begin{bmatrix} 3 & 4\\ 5 & 2 \end{bmatrix}
+  \]
+  \begin{itemize}
+    \item Giữ thông tin đặc trưng có xuất hiện hay không, giảm phụ thuộc vào vị trí chính xác;
+      giảm 4 lần khối lượng tính toán cho lớp sau và mở rộng vùng tiếp nhận (receptive field).
+  \end{itemize}
+  \textbf{Global Average Pooling (GAP):} lấy trung bình toàn bộ bản đồ đặc trưng của mỗi kênh:
+  \[
+    g_c = \frac{1}{H W}\sum_{i=1}^{H}\sum_{j=1}^{W} A_c(i,j) \qquad (\text{ví dụ } 128\times8\times8 \rightarrow 128)
+  \]
+  {\footnotesize GAP không có tham số, cho vector độ dài cố định trước lớp phân loại.\par}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{KIẾN TRÚC SMALLCNN (E1)}\par\vspace{3mm}
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1mm, font=\scriptsize]
+    \node[inner sep=0] at (5,0) {\includegraphics[height=12mm]{example.png}};
+    \node[align=center] at (5,-13) {đầu vào\\3$\times$64$\times$64};
+    \draw[arr] (12,0) -- (17,0);
+    \cuboid{18}{3}{22}{stBlue}
+    \node[align=center] at (21,-16) {Khối 1\\32$\times$32$\times$32};
+    \draw[arr] (26,0) -- (31,0);
+    \cuboid{32}{5}{15}{stGreen}
+    \node[align=center] at (36,-16) {Khối 2\\64$\times$16$\times$16};
+    \draw[arr] (42,0) -- (47,0);
+    \cuboid{48}{8}{9}{stYellow}
+    \node[align=center] at (53,-16) {Khối 3\\128$\times$8$\times$8};
+    \draw[arr] (61,0) -- (66,0);
+    \node[box, minimum height=20mm, minimum width=5mm, inner sep=1pt] at (69,0) {};
+    \node[align=center] at (69,-16) {GAP\\128};
+    \draw[arr] (72,0) -- (77,0);
+    \node[box, minimum height=14mm, minimum width=5mm, inner sep=1pt, fill=stPink!25, draw=stPink!80!black] at (80,0) {};
+    \node[align=center] at (80,-16) {FC\\43};
+    \draw[arr] (83,0) -- (88,0);
+    \node[align=center] at (95,0) {softmax};
+  \end{tikzpicture}\par\vspace{2mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Mỗi khối: Conv $3\times3$ $\rightarrow$ BN $\rightarrow$ ReLU $\rightarrow$ MaxPool $2\times2$.
+      Số kênh tăng gấp đôi (32, 64, 128), kích thước không gian giảm một nửa (32, 16, 8).
+    \item Lớp đầu có nhiều điểm ảnh, ít kênh (đặc trưng cấp thấp); lớp cuối ít điểm ảnh, nhiều kênh (đặc trưng cấp cao).
+    \item Phần phân loại: GAP cho vector 128 chiều, lớp kết nối đầy đủ (FC) cho 43 giá trị logit.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{SỐ THAM SỐ VÀ VÙNG TIẾP NHẬN CỦA SMALLCNN}\par\vspace{1mm}
+  \centering\footnotesize
+  \begin{sgutable}{|l|c|r|r|c|}
+    \rowcolor{tabHead}
+    \hd{Lớp} & \hd{Đầu ra} & \hd{Trọng số conv/FC} & \hd{BN} & \hd{Vùng tiếp nhận} \\
+    Khối 1 & 32$\times$32$\times$32 & $3\cdot3\cdot3\cdot32 = 864$ & 64 & 4 px \\
+    Khối 2 & 64$\times$16$\times$16 & $3\cdot3\cdot32\cdot64 = 18.432$ & 128 & 10 px \\
+    Khối 3 & 128$\times$8$\times$8 & $3\cdot3\cdot64\cdot128 = 73.728$ & 256 & 22 px \\
+    GAP & 128 & 0 & -- & toàn ảnh \\
+    FC & 43 & $128\cdot43 + 43 = 5.547$ & -- & -- \\
+    \textbf{Tổng} & & \multicolumn{2}{r|}{\textbf{99.019 tham số}} & \\
+  \end{sgutable}\par\vspace{2mm}
+  \raggedright\small
+  \begin{itemize}
+    \item \textbf{Vùng tiếp nhận:} số pixel của ảnh đầu vào ảnh hưởng tới một điểm trên bản đồ đặc trưng.
+      Sau khối 3, mỗi điểm chỉ phụ thuộc vào vùng $22\times22$ trong ảnh $64\times64$; thông tin toàn ảnh
+      chỉ được tổng hợp ở bước GAP.
+    \item Mô hình nhỏ ($\approx$ 0,4 MB), thời gian dự đoán khoảng 0,9 ms/ảnh trên GTX 1650.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{KHỐI PHẦN DƯ (RESIDUAL BLOCK)}\par\vspace{1mm}
+  \begin{columns}[c]
+    \column{0.40\textwidth}
+    \centering
+    \begin{tikzpicture}[node distance=2.5mm, font=\scriptsize]
+      \node (x) {$x$};
+      \node[box, below=of x, minimum width=24mm] (c1) {Conv $3\times3$--BN--ReLU};
+      \node[box, below=of c1, minimum width=24mm] (c2) {Conv $3\times3$--BN};
+      \node[circle, draw, inner sep=0.5pt, below=of c2] (p) {$+$};
+      \node[box, below=of p, minimum width=12mm] (r) {ReLU};
+      \draw[arr] (x) -- (c1); \draw[arr] (c1) -- (c2); \draw[arr] (c2) -- (p); \draw[arr] (p) -- (r);
+      \draw[arr, stPink!90!black] ($(x)!0.5!(c1)$) -- ++(16mm,0) |- node[pos=0.25, right]{đường tắt} (p.east);
+      \node[below=1mm of r] {BasicBlock};
+    \end{tikzpicture}
+    \column{0.60\textwidth}
+    \small
+    \begin{itemize}
+      \item Khối học phần chênh lệch $F(x)$ so với đầu vào thay vì học trực tiếp ánh xạ $H(x)$:
+        \[ y = \mathrm{ReLU}\big(F(x) + x\big) \]
+      \item Đạo hàm qua khối (bỏ qua ReLU):
+        \[ \frac{\partial y}{\partial x} = \frac{\partial F}{\partial x} + I \]
+        số hạng $I$ cho gradient một đường truyền trực tiếp về các lớp trước.
+      \item Khi số kênh hoặc kích thước thay đổi, đường tắt dùng Conv $1\times1$ (stride 2) + BN để khớp kích thước.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{KIẾN TRÚC RESNET-18 (E2--E5)}\par\vspace{3mm}
+  \centering
+  \begin{tikzpicture}[x=1mm, y=1mm, font=\scriptsize]
+    \node[inner sep=0] at (4,0) {\includegraphics[height=10mm]{example.png}};
+    \node[align=center] at (4,-13) {3$\times$64$\times$64};
+    \draw[arr] (10,0) -- (13,0);
+    \cuboid{14}{2}{18}{stBlue}
+    \node[align=center] at (16,-15) {stem\\64, 32$^2$};
+    \draw[arr] (19,0) -- (22,0);
+    \cuboid{23}{2.5}{18}{stBlue}
+    \node[align=center] at (26,-15) {stage 1\\64, 32$^2$};
+    \draw[arr] (28.5,0) -- (31.5,0);
+    \cuboid{32.5}{4}{13}{stGreen}
+    \node[align=center] at (36,-15) {stage 2\\128, 16$^2$};
+    \draw[arr] (39.5,0) -- (42.5,0);
+    \cuboid{43.5}{6}{9}{stYellow}
+    \node[align=center] at (47,-15) {stage 3\\256, 8$^2$};
+    \draw[arr] (52.5,0) -- (55.5,0);
+    \cuboid{56.5}{9}{6}{stPink}
+    \node[align=center] at (61,-15) {stage 4\\512, 4$^2$};
+    \draw[arr] (68.5,0) -- (71.5,0);
+    \node[box, minimum height=20mm, minimum width=5mm, inner sep=1pt] at (74.5,0) {};
+    \node[align=center] at (74.5,-15) {GAP\\512};
+    \draw[arr] (77.5,0) -- (80.5,0);
+    \node[box, minimum height=14mm, minimum width=5mm, inner sep=1pt, fill=stPink!25, draw=stPink!80!black] at (83.5,0) {};
+    \node[align=center] at (83.5,-15) {FC\\43};
+  \end{tikzpicture}\par\vspace{2mm}
+  \raggedright\small
+  \begin{itemize}
+    \item \textbf{Stem} kiểu CIFAR cho ảnh nhỏ: Conv $3\times3$ stride 1 $\rightarrow$ BN $\rightarrow$ ReLU $\rightarrow$ MaxPool
+      (bản ImageNet dùng Conv $7\times7$ stride 2, sẽ thu ảnh $64\times64$ quá nhanh).
+    \item 4 stage, mỗi stage 2 BasicBlock; số kênh 64, 128, 256, 512; stage 2--4 giảm kích thước bằng stride 2.
+    \item 1 conv stem + 16 conv trong các khối + 1 FC = 18 lớp có trọng số; \textbf{11.190.891 tham số};
+      khởi tạo He (Kaiming). Nhãn dưới khối: số kênh, kích thước không gian.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{PLAIN-18 (E6) VÀ SO SÁNH BA KIẾN TRÚC}\par\vspace{2mm}
+  \small
+  \textbf{Plain-18:} giữ nguyên ResNet-18 nhưng bỏ phép cộng đường tắt ở mọi khối và bỏ 3 nhánh Conv $1\times1$:
+  $y = \mathrm{ReLU}(F(x))$. Đây là đối chứng để tách riêng vai trò của skip connection (RQ2).\par\vspace{2mm}
+  \centering\footnotesize
+  \begin{sgutable}{|l|c|c|c|}
+    \rowcolor{tabHead}
+    \hd{} & \hd{SmallCNN (E1)} & \hd{ResNet-18 (E2--E5)} & \hd{Plain-18 (E6)} \\
+    Lớp tích chập & 3 & 17 (+3 conv $1\times1$) & 17 \\
+    Số kênh & 32 $\rightarrow$ 128 & 64 $\rightarrow$ 512 & 64 $\rightarrow$ 512 \\
+    Bản đồ cuối & $128\times8\times8$ & $512\times4\times4$ & $512\times4\times4$ \\
+    Skip connection & không & có & không \\
+    Số tham số & 99.019 & 11.190.891 & 11.017.067 \\
+  \end{sgutable}\par\vspace{2mm}
+  \raggedright\small
+  \begin{itemize}
+    \item ResNet-18 có số tham số gấp khoảng 113 lần SmallCNN.
+    \item Plain-18 ít hơn ResNet-18 đúng 173.824 tham số, là phần của 3 nhánh Conv $1\times1$ + BN trên đường tắt.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{LỚP ĐẦU RA: SOFTMAX}\par\vspace{2mm}
+  \small
+  Lớp FC cho 43 giá trị thực $z_k$ (\textit{logits}). Hàm softmax chuyển logits thành phân phối xác suất:
+  \[
+    p_k = \frac{e^{z_k}}{\sum_{j=0}^{42} e^{z_j}}, \qquad \sum_k p_k = 1, \qquad
+    \hat y = \arg\max_k\, p_k
+  \]
+  \textbf{Ví dụ} với 3 lớp, $z = (2;\ 1;\ 0)$:
+  \[
+    e^{z} = (7{,}39;\ 2{,}72;\ 1) \;\Rightarrow\; p = \Big(\tfrac{7{,}39}{11{,}11};\ \tfrac{2{,}72}{11{,}11};\ \tfrac{1}{11{,}11}\Big)
+      = (0{,}67;\ 0{,}24;\ 0{,}09)
+  \]
+  \begin{itemize}
+    \item Hàm mũ giữ nguyên thứ tự của các logit và làm khoảng cách giữa lớp có điểm cao với các lớp còn lại rõ hơn.
+    \item Đầu ra gồm nhãn dự đoán (lớp có $p_k$ lớn nhất) và độ tin cậy ($p_{\hat y}$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{HÀM MẤT MÁT VÀ LAN TRUYỀN NGƯỢC}\par\vspace{1mm}
+  \begin{columns}[c]
+    \column{0.40\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, node distance=4mm]
+      \node[box, text width=28mm] (f) {1. Lan truyền xuôi: tính $p = f_\theta(x)$};
+      \node[box, text width=28mm, below=of f, fill=stPink!18, draw=stPink!80!black] (l) {2. Tính loss $L(p, y)$};
+      \node[box, text width=28mm, below=of l, fill=stYellow!25, draw=stYellow!80!black] (b) {3. Lan truyền ngược: tính $\partial L / \partial \theta$};
+      \node[box, text width=28mm, below=of b, fill=stGreen!20, draw=stGreen!70!black] (u) {4. Cập nhật $\theta$ (AdamW)};
+      \draw[arr] (f) -- (l); \draw[arr] (l) -- (b); \draw[arr] (b) -- (u);
+      \draw[arr] (u.west) -- ++(-3mm,0) |- (f.west);
+    \end{tikzpicture}
+    \column{0.60\textwidth}
+    \small
+    \textbf{Cross-entropy} cho một ảnh có nhãn đúng $y$:
+    \[ L = -\log p_y \]
+    Ví dụ: $p_y = 0{,}67 \Rightarrow L = 0{,}40$; $p_y = 0{,}09 \Rightarrow L = 2{,}41$.
+    Loss càng lớn khi mô hình gán xác suất thấp cho lớp đúng.\par\vspace{2mm}
+    \textbf{Gradient descent:}
+    \[ \theta \leftarrow \theta - \eta\, \frac{\partial L}{\partial \theta} \]
+    Gradient của mọi tham số được tính bằng quy tắc dây chuyền, đi ngược từ loss về các lớp đầu
+    (backpropagation). Một lần cập nhật dùng trung bình loss trên một lô 64 ảnh.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{BỘ TỐI ƯU VÀ CẤU HÌNH HUẤN LUYỆN}\par\vspace{1mm}
+  \small
+  \textbf{AdamW:} bước cập nhật riêng cho từng tham số dựa trên trung bình động của gradient ($\hat m$) và
+  của bình phương gradient ($\hat v$), kèm weight decay $\lambda$ tách riêng:
+  \[
+    \theta \leftarrow \theta - \eta\Big(\frac{\hat m}{\sqrt{\hat v} + \epsilon} + \lambda\,\theta\Big)
+  \]
+  \textbf{Lịch cosine:} \quad $\eta_t = \eta_0 \cdot \tfrac12\big(1 + \cos\frac{\pi t}{T}\big)$, giảm dần từ $\eta_0$ về 0 sau $T$ = 20 epoch.\par\vspace{1mm}
+  \centering\footnotesize
+  \begin{sgutable}{|l|l|l|}
+    \rowcolor{tabHead}
+    \hd{Thiết lập} & \hd{E1 (SmallCNN)} & \hd{E2--E6} \\
+    lr $\eta_0$ / weight decay $\lambda$ & 0,01 / 0,0001 & 0,001 / 0,01 \\
+    Cách chọn & lưới $4\times2$ trên val, 10 epoch & lưới $3\times2$ trên val với E2 \\
+    Epoch, batch & \multicolumn{2}{c|}{20 epoch; 64 ảnh/lô (491 bước/epoch); mixed precision (AMP)} \\
+    Chọn checkpoint & \multicolumn{2}{c|}{epoch có Macro-F1 val cao nhất} \\
+  \end{sgutable}\par\vspace{1mm}
+  \raggedright\footnotesize
+  Với E1, lr tốt nhất (0,01) là giá trị lớn nhất trong lưới đã thử. Với E2, lr tốt nhất nằm giữa lưới.
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{ĐỘ ĐO ĐÁNH GIÁ: ACCURACY VÀ MACRO-F1}\par\vspace{1mm}
+  \small
+  Với mỗi lớp $k$: precision, recall và F1:
+  \[
+    P_k = \frac{TP_k}{TP_k + FP_k},\qquad R_k = \frac{TP_k}{TP_k + FN_k},\qquad F1_k = \frac{2 P_k R_k}{P_k + R_k}
+  \]
+  \[ \text{Macro-F1} = \frac{1}{43}\sum_{k=0}^{42} F1_k \]
+  Macro-F1 lấy trung bình \textbf{đều} trên các lớp, nên lớp ít ảnh có trọng số như lớp nhiều ảnh.\par\vspace{2mm}
+  \textbf{Ví dụ minh họa:} 100 ảnh, 95 ảnh lớp A và 5 ảnh lớp B; mô hình dự đoán mọi ảnh là A.
+  \begin{itemize}
+    \item Accuracy $= 95/100 = 0{,}95$, dù không nhận đúng ảnh nào của lớp B.
+    \item $F1_A = 0{,}97$, $F1_B = 0$ $\Rightarrow$ Macro-F1 $= 0{,}49$.
+  \end{itemize}
+  \chot{GTSRB có tỉ lệ số ảnh giữa các lớp lên tới 10,7 lần; Macro-F1 phản ánh hiệu năng trên lớp hiếm tốt hơn accuracy.}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{THIẾT KẾ THÍ NGHIỆM VÀ TIÊU CHÍ KẾT LUẬN}\par\vspace{1mm}
+  \centering\footnotesize
+  \begin{sgutable}{|l|l|c|c|c|l|}
+    \rowcolor{tabHead}
+    \hd{TN} & \hd{Mô hình} & \hd{Hình học} & \hd{Độ sáng} & \hd{Làm mờ} & \hd{Vai trò} \\
+    E1 & SmallCNN  & \checkmark & \checkmark & \checkmark & mốc so sánh (RQ1) \\
+    \textbf{E2} & \textbf{ResNet-18} & \checkmark & \checkmark & \checkmark & cấu hình gốc \\
+    E3 & ResNet-18 & \checkmark & --        & \checkmark & bỏ aug độ sáng (RQ3a) \\
+    E4 & ResNet-18 & \checkmark & \checkmark & --        & bỏ aug làm mờ (RQ3b) \\
+    E5 & ResNet-18 & \checkmark & --        & --        & chỉ aug hình học (RQ3c) \\
+    E6 & Plain-18  & \checkmark & \checkmark & \checkmark & bỏ skip connection (RQ2) \\
+  \end{sgutable}\par\vspace{2mm}
+  \raggedright\small
+  Gọi $\Delta$ là hiệu Macro-F1 trung bình 3 seed giữa hai cấu hình. Giả thuyết được \textbf{ủng hộ} khi đủ cả ba điều kiện:
+  \begin{enumerate}
+    \item $\Delta$ của cả 3 cặp seed (42--42, 43--43, 44--44) cùng dấu;
+    \item khoảng tin cậy 95\% của $\Delta$ (bootstrap ghép cặp trên ảnh test, 2.000 lần) không chứa 0;
+    \item $|\Delta| \ge 0{,}005$, xấp xỉ 2 lần độ lệch chuẩn theo seed của E2 trên val.
+  \end{enumerate}
+  Thiếu một điều kiện thì kết luận là ``chưa đủ chứng cứ''.
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{KIỂM THỬ VÀ GỠ LỖI (1): TRƯỚC KHI HUẤN LUYỆN}\par\vspace{1mm}
+  \small
+  Lỗi trong mô hình học sâu thường không làm chương trình dừng, chỉ làm kết quả sai.
+  Nhóm kiểm tra từng thành phần bằng kiểm thử tự động (\texttt{pytest}, 56 hàm kiểm thử):
+  \begin{itemize}\footnotesize
+    \item batch từ DataLoader có kích thước $(B,3,64,64)$, kiểu float32, giá trị trong $[0,1]$;
+    \item chuẩn hóa nằm trong mô hình; mọi mô hình nhận đúng đầu vào và trả 43 logit;
+    \item làm tối làm giảm độ sáng trung bình; $\sigma$ càng lớn thì phương sai ảnh giảm càng nhiều;
+    \item cắt ROI chỉ giữ vùng biển; train và val không có track chung;
+    \item cache ảnh lệch thứ tự so với file chia tập thì báo lỗi ngay;
+    \item hàm Macro-F1 của nhóm cho kết quả trùng với sklearn;
+    \item không ghi đè thư mục run đã có; \texttt{--resume} tiếp tục đúng epoch.
+  \end{itemize}
+  Ngoài ra:
+  \begin{itemize}
+    \item \textbf{Chạy thử} \texttt{--fast} (10\% dữ liệu, 2 epoch) để kiểm tra toàn bộ quy trình trước khi chạy thật.
+    \item Mỗi lần chạy lưu \texttt{config.yaml} và \texttt{env.json} (commit, GPU, phiên bản thư viện,
+      trạng thái mã nguồn có thay đổi chưa commit hay không).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \case{KIỂM THỬ VÀ GỠ LỖI (2): TRONG QUÁ TRÌNH HUẤN LUYỆN}\par\vspace{1mm}
+  \centering\footnotesize
+  \begin{sgutable}{|p{0.36\linewidth}|p{0.54\linewidth}|}
+    \rowcolor{tabHead}
+    \hd{Biểu hiện} & \hd{Nguyên nhân thường gặp, cách kiểm tra} \\
+    Loss không giảm & lr quá nhỏ, nhãn bị lệch với ảnh: kiểm tra dữ liệu, dò lại lr \\
+    Loss tăng đột ngột, NaN & lr quá lớn: giảm lr, theo dõi chuẩn gradient \\
+    Train tăng, val giảm dần & quá khớp: tăng augmentation, weight decay \\
+    Val cao bất thường & rò rỉ dữ liệu giữa train và val \\
+  \end{sgutable}\par\vspace{1mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Nhóm theo dõi bằng Weights \& Biases: loss, Macro-F1, lr, chuẩn gradient và tỉ lệ gradient/trọng số
+      của từng khối (ghi mỗi 50 bước).
+    \item \textbf{Một sự cố thực tế:} kết quả E1 seed 42 trong repo từng chỉ có Macro-F1 val 0,7745.
+      Kiểm tra \texttt{env.json} cho thấy đó là một lần chạy thử trên CPU với mã nguồn chưa commit,
+      đã ghi đè lên run thật. Nhóm huấn luyện lại từ mã sạch, thu được 0,9338, trùng với run ban đầu.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+% 4. THỰC NGHIỆM VÀ THẢO LUẬN
+% =====================================================================
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{MÔI TRƯỜNG VÀ QUÁ TRÌNH HUẤN LUYỆN}\par\vspace{1mm}
+  \centering\footnotesize
+  \begin{sgutable}{|l|l|r|r|r|}
+    \rowcolor{tabHead}
+    \hd{TN} & \hd{GPU} & \hd{Phút/run} & \hd{Epoch tốt nhất} & \hd{Macro-F1 val} \\
+    E1 & GTX 1650 & 19 & 18,0 & 0,9353 \sd{0,0095} \\
+    E2 & GTX 1650 & 85 & 10,7 & 0,9842 \sd{0,0024} \\
+    E3 & GTX 1650 & 86 & 12,3 & 0,9835 \sd{0,0051} \\
+    E4 & Tesla T4 (Colab) & 12 & 12,0 & 0,9877 \sd{0,0042} \\
+    E5 & Tesla T4 (Colab) & 11 & 16,7 & 0,9899 \sd{0,0016} \\
+    E6 & Tesla T4 (Colab) & 18 & 15,3 & 0,9849 \sd{0,0007} \\
+  \end{sgutable}\par\vspace{1mm}
+  \includegraphics[width=0.72\linewidth]{curves_val_all.png}\par
+  \raggedright\footnotesize
+  PyTorch, 3 seed/thí nghiệm. Epoch tốt nhất và Macro-F1 val là trung bình 3 seed (dùng để chọn checkpoint,
+  không phải kết quả cuối).
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{SMALLCNN (E1): QUÁ TRÌNH HỌC}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=0.78\linewidth]{e1_curves.png}\par
+  \raggedright\small
+  \begin{itemize}
+    \item Loss train giảm đều; ba seed cho đường gần trùng nhau, quá trình huấn luyện ổn định.
+    \item SmallCNN học chậm ở giai đoạn đầu: Macro-F1 val sau epoch 1 là 0,18 (ResNet-18: 0,92).
+    \item Epoch tốt nhất trung bình là 18/20, cho thấy mô hình có thể chưa hội tụ hết sau 20 epoch.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{KẾT QUẢ TRÊN TẬP TEST}\par\vspace{1mm}
+  \small Macro-F1 trên tập test, trung bình $\pm$ độ lệch chuẩn 3 seed\par\vspace{1mm}
+  \centering
+  \resizebox{0.95\linewidth}{!}{%
+  \begin{sgutable}{|l|r|c|c|c|c|}
+    \rowcolor{tabHead}
+    \hd{Thí nghiệm} & \hd{Tham số} & \hd{Ảnh gốc} & \hd{TB 3 mức tối} & \hd{TB 3 mức mờ} & \hd{ms/ảnh} \\
+    E1 SmallCNN          & 99 nghìn & 0,9420 \sd{0,0113} & 0,9029 \sd{0,0073} & 0,8978 \sd{0,0069} & \best{0,9} \\
+    \textbf{E2 ResNet-18}& 11,19 tr & 0,9761 \sd{0,0031} & 0,9753 \sd{0,0063} & 0,9681 \sd{0,0033} & 3,6 \\
+    E3 bỏ aug sáng       & 11,19 tr & \best{0,9781} \sd{0,0043} & 0,9667 \sd{0,0016} & 0,9702 \sd{0,0043} & 3,4 \\
+    E4 bỏ aug mờ         & 11,19 tr & 0,9689 \sd{0,0131} & 0,9605 \sd{0,0176} & 0,9566 \sd{0,0160} & 3,9 \\
+    E5 chỉ hình học      & 11,19 tr & 0,9748 \sd{0,0081} & \best{0,9761} \sd{0,0018} & \best{0,9741} \sd{0,0047} & 3,2 \\
+    E6 Plain-18          & 11,02 tr & 0,9711 \sd{0,0088} & 0,9707 \sd{0,0105} & 0,9653 \sd{0,0049} & 3,2 \\
+  \end{sgutable}}\par\vspace{2mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Các mô hình 18 lớp hơn SmallCNN khoảng 3--4 điểm trên ảnh gốc và 6--8 điểm trên ảnh tối, mờ.
+    \item Chênh lệch giữa E2--E6 nhỏ, cùng bậc với độ lệch chuẩn giữa các seed, nên cần kiểm định theo tiêu chí đã đặt.
+    \item Accuracy test của E1 là 0,958, của E2 là 0,987. Thời gian dự đoán đo với batch 1 trên GTX 1650.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{ĐỘ BỀN THEO TỪNG MỨC TỐI VÀ MỜ}\par\vspace{1mm}
+  \begin{columns}[c]
+    \column{0.58\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{robustness_dark_blur.png}
+    \column{0.42\textwidth}
+    \small
+    \begin{itemize}
+      \item \textbf{E1:} giảm từ 0,942 xuống 0,863 ở mức tối $\times0{,}35$ và 0,826 ở mức mờ $\sigma=2{,}5$.
+      \item \textbf{E2:} 0,976 $\rightarrow$ 0,970 (tối $\times0{,}35$) và 0,958 (mờ $\sigma=2{,}5$).
+      \item Mức giảm lớn nhất xuất hiện ở hai mức nằm ngoài khoảng augmentation.
+      \item Với cả hai mô hình, làm mờ nặng gây giảm nhiều hơn làm tối.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{KIỂM ĐỊNH CÁC CÂU HỎI NGHIÊN CỨU}\par\vspace{1mm}
+  \centering
+  \resizebox{0.95\linewidth}{!}{%
+  \begin{sgutable}{|l|l|r|c|c|l|}
+    \rowcolor{tabHead}
+    \hd{RQ} & \hd{So sánh, độ đo} & \hd{$\Delta$} & \hd{Cùng dấu} & \hd{CI 95\%} & \hd{Kết luận} \\
+    RQ1  & E2--E1, ảnh gốc & +0,034  & 3/3 & [+0,030; +0,039] & \best{ủng hộ} \\
+    RQ2  & E2--E6, ảnh gốc & +0,005  & 2/3 & [+0,002; +0,008] & chưa đủ chứng cứ \\
+    RQ3a & E2--E3, tối & +0,009  & 3/3 & [+0,007; +0,011] & \best{ủng hộ} \\
+    RQ3b & E2--E4, mờ  & +0,011  & 2/3 & [+0,009; +0,014] & chưa đủ chứng cứ \\
+    RQ3c & E2--E5, tối & $-$0,001 & 2/3 & [$-$0,003; +0,001] & chưa đủ chứng cứ \\
+    RQ3c & E2--E5, mờ  & $-$0,006 & 2/3 & [$-$0,008; $-$0,004] & chưa đủ chứng cứ \\
+  \end{sgutable}}\par\vspace{1mm}
+  \includegraphics[width=0.6\linewidth]{rq_forest.png}\par
+  {\scriptsize ``Cùng dấu'': số cặp seed có $\Delta$ cùng dấu với $\Delta$ trung bình.}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{RQ2: ẢNH HƯỞNG CỦA SKIP CONNECTION}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=0.76\linewidth]{curves_e2_e6.png}
+  \begin{columns}[c]
+    \column{0.47\textwidth}
+    \includegraphics[width=\linewidth]{gradflow_init.png}
+    \column{0.53\textwidth}
+    \small
+    \begin{itemize}
+      \item Plain-18 hội tụ chậm hơn ở epoch đầu (Macro-F1 val 0,62 so với 0,92), bắt kịp từ khoảng epoch 3.
+      \item Lúc khởi tạo, chuẩn gradient ở các khối đầu của Plain-18 không nhỏ hơn ResNet-18;
+        không quan sát thấy hiện tượng gradient biến mất ở độ sâu 18 lớp.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{THẢO LUẬN}\par\vspace{1mm}
+  \small
+  \begin{itemize}
+    \item \textbf{RQ1 (ủng hộ):} ResNet-18 hơn SmallCNN ở cả 3 seed, $\Delta = +0{,}034$ trên ảnh gốc;
+      khoảng cách tăng lên khi ảnh tối hoặc mờ. Đổi lại, số tham số gấp 113 lần và thời gian dự đoán gấp khoảng 4 lần.
+    \item \textbf{RQ2 (chưa đủ chứng cứ):} $\Delta = +0{,}005$, bằng ngưỡng, nhưng seed 43 ngược dấu.
+      Với mạng 18 lớp có BatchNorm và khởi tạo He, Plain-18 vẫn huấn luyện được; lợi ích của skip connection
+      chủ yếu thể hiện ở tốc độ hội tụ ban đầu.
+    \item \textbf{RQ3a (ủng hộ):} augmentation độ sáng cải thiện Macro-F1 trên ảnh tối, cả 3 seed cùng dấu.
+    \item \textbf{RQ3b (chưa đủ chứng cứ):} bỏ augmentation làm mờ làm giảm điểm ở 2/3 seed; seed 42 ngược dấu.
+    \item \textbf{RQ3c (chưa đủ chứng cứ):} không thấy augmentation sáng + mờ tốt hơn chỉ dùng hình học;
+      trên ảnh mờ, E5 còn cao hơn E2 ở 2/3 seed.
+    \item \textbf{Hạn chế:} 3 seed; E1--E3 và E4--E6 huấn luyện trên hai loại GPU khác nhau;
+      ảnh tối, mờ là biến đổi tổng hợp.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{PHÂN TÍCH LỖI: MA TRẬN NHẦM LẪN (E2, SEED 43)}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=0.74\linewidth]{confusion_e2_s43.png}\par
+  \raggedright\small
+  Mô hình được chọn theo Macro-F1 val cao nhất trong 3 seed của E2. Các cặp nhầm nhiều nhất trên ảnh gốc:
+  \begin{itemize}\footnotesize
+    \item \textit{General caution} $\rightarrow$ \textit{Pedestrians}: 29 ảnh (7,4\% của lớp);
+    \item \textit{Double curve} $\rightarrow$ \textit{Right-of-way at next intersection}: 24 ảnh (26,7\%);
+    \item \textit{Bumpy road} $\rightarrow$ \textit{Children crossing}: 16 ảnh (13,3\%).
+  \end{itemize}
+  Cả ba cặp đều là biển tam giác viền đỏ, chỉ khác hình vẽ nhỏ ở giữa.
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{F1 THEO TỪNG LỚP: CÁC LỚP YẾU NHẤT}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=0.78\linewidth]{per_class_f1_worst.png}\par
+  \raggedright\small
+  \begin{itemize}
+    \item Trên ảnh gốc: \textit{Double curve} 0,77; \textit{Pedestrians} 0,79; \textit{Bumpy road} 0,86;
+      \textit{Roundabout mandatory} 0,89.
+    \item Khi mờ $\sigma = 2{,}5$, F1 của \textit{Pedestrians} còn 0,62; khi tối $\times0{,}35$,
+      \textit{Speed limit (20km/h)} giảm từ 1,00 xuống 0,82.
+    \item Các lớp yếu đều có ít ảnh (60--120 ảnh test), nên accuracy gần như không phản ánh lỗi ở các lớp này;
+      Macro-F1 thì có.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{MỘT SỐ ẢNH BỊ PHÂN LOẠI SAI}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=\linewidth]{errors_examples.png}\par\vspace{1mm}
+  \raggedright\small
+  \begin{itemize}
+    \item Trong 12 ảnh lấy ngẫu nhiên, phần lớn có chất lượng thấp: rất tối, mờ, độ tương phản thấp hoặc gần như không thấy biển.
+    \item Các ảnh còn lại là biển tam giác có hình vẽ bên trong giống nhau
+      (\textit{General caution}, \textit{Pedestrians}, \textit{Double curve}).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{GRAD-CAM: VÙNG ẢNH ẢNH HƯỞNG TỚI DỰ ĐOÁN}\par\vspace{1mm}
+  \centering
+  \includegraphics[width=0.9\linewidth]{gradcam_e2_s43.png}\par
+  \raggedright\small
+  \begin{itemize}
+    \item Grad-CAM tính trọng số mỗi kênh của stage cuối bằng trung bình gradient của điểm lớp theo kênh đó,
+      rồi cộng có trọng số các bản đồ đặc trưng: $L^c = \mathrm{ReLU}\big(\sum_k \alpha_k^c A_k\big)$.
+    \item Ở các ảnh đúng, vùng ảnh hưởng nằm trên ký hiệu ở giữa biển. Ở các ảnh sai, vùng ảnh hưởng vẫn
+      nằm trên biển nhưng ký hiệu bị tối hoặc mờ (ví dụ biển 60 bị đoán thành 80 ở mức tối 0,55 và 0,35).
+      Bản đồ có độ phân giải $4\times4$ nên chỉ cho biết vị trí thô.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{DEMO}\par\vspace{6mm}
+  \centering
+  \todo{Ảnh chụp giao diện Gradio: tải ảnh lên, hiển thị top-5 lớp kèm xác suất}\par\vspace{6mm}
+  \todo{Link video demo}
+\end{frame}
+
+% =====================================================================
+% 5. KẾT LUẬN
+% =====================================================================
+\begin{frame}{5. KẾT LUẬN}
+  \case{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}\par\vspace{1mm}
+  \small
+  \textbf{Kết luận}
+  \begin{itemize}
+    \item ResNet-18 đạt Macro-F1 test 0,976 trên ảnh gốc, cao hơn SmallCNN 0,034 (RQ1, ủng hộ),
+      và giảm ít hơn rõ rệt khi ảnh tối, mờ.
+    \item Augmentation độ sáng giúp mô hình bền hơn với ảnh tối (RQ3a, ủng hộ).
+    \item Chưa đủ chứng cứ về vai trò của skip connection ở độ sâu 18 lớp (RQ2), của augmentation làm mờ (RQ3b)
+      và của augmentation sáng + mờ so với chỉ hình học (RQ3c).
+    \item SmallCNN với 99 nghìn tham số đạt 0,942 và nhanh hơn khoảng 4 lần, phù hợp khi tài nguyên hạn chế.
+  \end{itemize}
+  \textbf{Hướng phát triển}
+  \begin{itemize}
+    \item Tăng số seed để thu hẹp khoảng tin cậy cho RQ2, RQ3b, RQ3c.
+    \item Thử mạng sâu hơn (ResNet-34/50) để xét skip connection ở độ sâu lớn hơn.
+    \item Đánh giá trên ảnh chụp ban đêm, ảnh nhòe thật; kết hợp bước phát hiện biển để có hệ thống hoàn chỉnh.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{PHÂN CÔNG CÔNG VIỆC}
+  \vspace{3mm}
+  \centering
+  \begin{sgutable}{|l|p{0.62\linewidth}|}
+    \rowcolor{tabHead}
+    \hd{Thành viên} & \hd{Công việc} \\
+    Trần Đình Hải & \todo{...} \\
+    Trần Công Minh & \todo{...} \\
+    Lê Thành Nhân & \todo{...} \\
+  \end{sgutable}
+\end{frame}
+
+% ------------------------------------------------------------- cảm ơn
+{\setbeamertemplate{background}{\sgubg[\sideblocks{0.17\paperwidth}]}
+\begin{frame}
+  \centering
+  \vspace*{14mm}
+  \begin{tikzpicture}
+    \node[text=black!28, align=center, font=\fontsize{34}{40}\selectfont\bfseries] at (0.8pt,-0.9pt)
+      {CẢM ƠN\\ĐÃ LẮNG NGHE};
+    \node[text=sguBlue, align=center, font=\fontsize{34}{40}\selectfont\bfseries]
+      {CẢM ƠN\\ĐÃ LẮNG NGHE};
+  \end{tikzpicture}
+\end{frame}}
+
+\end{document}

@@ -1,0 +1,570 @@
+% =====================================================================
+% Slide thuyết trình đồ án GTSRB, bố cục theo mẫu slides/Example/slide_paper_present_sample.pdf
+%   - khổ 4:3, logo góc trái, dòng tên đơn vị nhỏ ở giữa trên cùng
+%   - tiêu đề mục đánh số, chữ in hoa xanh dương có bóng
+%   - dải sọc 4 màu (xanh dương, xanh lá, vàng, hồng) ở chân trang, số trang góc phải
+%   - trang bìa và trang cảm ơn có các khối màu hai bên
+%
+% Biên dịch: pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX), chạy trong thư mục slides/.
+% Hình lấy từ ../docs/figures/. Số liệu lấy từ results/main_table.csv, results/rq_compare.csv,
+% results/per_class_f1_e2_s43.csv (chạy thật, 3 seed 42/43/44).
+% Chỗ chữ đỏ \todo{...} là phần nhóm tự điền.
+% =====================================================================
+\documentclass[aspectratio=43,11pt,xcolor={table}]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}          % bảng mã tiếng Việt (gói vntex, có sẵn trên Overleaf/TeX Live/MiKTeX)
+\usepackage[vietnamese]{babel}
+\usepackage{helvet}               % Helvetica (sans) gần với Calibri của mẫu, co giãn mọi cỡ chữ
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{pifont}
+
+\usefonttheme{professionalfonts}
+
+\graphicspath{{../docs/figures/}{./}}
+
+% ---------------------------------------------------------------- màu (lấy theo mẫu)
+\definecolor{sguBlue}{HTML}{1592D0}    % tiêu đề slide
+\definecolor{sguTeal}{HTML}{3A9E7E}    % dòng phụ trên trang bìa
+\definecolor{accGreen}{HTML}{5B8C1E}   % nhấn mạnh trong câu (như "Classification Branch")
+\definecolor{caseBlue}{HTML}{1A3BE0}   % tiêu đề nhỏ có dấu hình thoi bốn cánh (\ding{118})
+\definecolor{stBlue}{HTML}{7AB0D4}
+\definecolor{stGreen}{HTML}{A2C35A}
+\definecolor{stYellow}{HTML}{F2BF4A}
+\definecolor{stPink}{HTML}{F0719B}
+\definecolor{bandBg}{HTML}{DDF2FB}
+\definecolor{tabHead}{HTML}{4F67C9}
+\definecolor{tabRow1}{HTML}{CFD5EE}
+\definecolor{tabRow2}{HTML}{E8EBF7}
+\definecolor{bestGreen}{HTML}{2E9E2E}
+
+% ---------------------------------------------------------------- thông tin chung
+\newcommand{\donvi}{Trường Đại học Sài Gòn -- Khoa Công nghệ Thông tin}  % sửa nếu cần
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+% ---------------------------------------------------------------- khung nền
+% #1: phần vẽ thêm (khối màu ở trang bìa / trang cảm ơn)
+\newcommand{\sgubg}[1][]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    #1
+    \IfFileExists{logo_sgu.png}{%   chưa có logo thì bỏ qua, không báo lỗi
+      \node[anchor=north west, inner sep=0] at ({3mm},{\paperheight-2mm})
+        {\includegraphics[height=11mm]{logo_sgu.png}};}{}
+    \fill[bandBg] (0,0) rectangle (\paperwidth,4mm);
+    \foreach \col [count=\i] in {stBlue,stGreen,stYellow,stPink}
+      \draw[\col, line width=0.8pt] (0,{4.9mm-\i*0.8mm}) -- (\paperwidth,{4.9mm-\i*0.8mm});
+    \node[anchor=east, font=\fontsize{7}{8}\selectfont] at ({\paperwidth-4mm},{1.1mm}) {\insertframenumber};
+  \end{tikzpicture}}
+
+% Bốn khối màu hai bên. #1: bề rộng khối
+\newcommand{\sideblocks}[1]{%
+  \foreach \col [count=\i] in {stBlue,stGreen,stYellow,stPink}{
+    \fill[\col] (0,{\paperheight*(0.80-0.088*\i)}) rectangle ++(#1,{0.066*\paperheight});
+    \fill[\col] ({\paperwidth-#1},{\paperheight*(0.80-0.088*\i)}) rectangle ++(#1,{0.066*\paperheight});
+  }}
+
+\setbeamertemplate{background}{\sgubg}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{%
+  \vskip2mm\centering{\fontsize{6.5}{8}\selectfont\color{black!45}\donvi}\par}
+\setbeamertemplate{footline}{\vspace*{6mm}}
+
+% Tiêu đề slide: in hoa, đậm, xanh dương, có bóng xám
+\newcommand{\shadowtext}[1]{%
+  \begin{tikzpicture}[baseline=(t.base)]
+    \node[text=black!28, inner sep=0] at (0.6pt,-0.7pt) {#1};
+    \node[text=sguBlue, inner sep=0] (t) at (0,0) {#1};
+  \end{tikzpicture}}
+\setbeamerfont{frametitle}{size=\LARGE, series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \vskip1mm\centering\usebeamerfont{frametitle}\shadowtext{\insertframetitle}\par\vskip1mm}
+
+% Gạch đầu dòng như mẫu: • rồi –
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{itemize item}{fg=black}
+\setbeamercolor{itemize subitem}{fg=black}
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{itemize subitem}{--}
+\setbeamertemplate{itemize subsubitem}{\textbullet}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+
+% Nhấn mạnh và tiêu đề nhỏ
+\newcommand{\hl}[1]{{\color{accGreen}\bfseries #1}}
+\newcommand{\case}[1]{{\color{caseBlue}\bfseries\ding{118}\ #1}}
+\newcommand{\best}[1]{{\color{bestGreen}\bfseries #1}}
+\newcommand{\sd}[1]{{\fontsize{6}{7}\selectfont$\pm$#1}}
+
+% Bảng kiểu mẫu: hàng đầu xanh đậm chữ trắng, các hàng xen màu, kẻ trắng
+\newenvironment{sgutable}[1]{%
+  \arrayrulecolor{white}\setlength{\arrayrulewidth}{1pt}%
+  \renewcommand{\arraystretch}{1.3}\rowcolors{2}{tabRow1}{tabRow2}%
+  \begin{tabular}{#1}}{\end{tabular}}
+\newcommand{\hd}[1]{\textcolor{white}{\bfseries #1}}
+
+% Mục lục kiểu mẫu: hình thoi hai màu, đường chấm, chấm tròn cuối
+\newcommand{\agenda}{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \foreach \txt/\col [count=\i] in {Giới thiệu/bandBg, Nghiên cứu liên quan/stBlue,
+        Phương pháp/stGreen, Thực nghiệm và thảo luận/stYellow, Kết luận/stPink}{
+      \pgfmathsetmacro{\y}{-\i*12.5}
+      \fill[gray] (0,\y+4) -- (-4,\y) -- (0,\y-4) -- cycle;
+      \fill[\col] (0,\y+4) -- (4,\y) -- (0,\y-4) -- cycle;
+      \draw[black!60, dotted, line width=1pt] (5,\y) -- (102,\y);
+      \fill[black!60] (102,\y) circle (0.7);
+      \node[anchor=south west, font=\Large] at (6,\y+0.6) {\i.\quad \txt};
+    }
+  \end{tikzpicture}}
+
+% Khối trong sơ đồ
+\tikzset{
+  box/.style={draw=sguBlue, fill=sguBlue!8, rounded corners=2pt, align=center,
+              font=\footnotesize, minimum height=7mm, inner sep=2pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, color=black!70},
+}
+
+% =====================================================================
+\begin{document}
+
+% ------------------------------------------------------------- bìa
+{\setbeamertemplate{background}{\sgubg[\sideblocks{5mm}]}
+\begin{frame}
+  \centering
+  \vspace*{5mm}
+  {\color{sguTeal}\bfseries\Large Đồ án môn Học sâu\par}
+  \vspace{2mm}
+  {\color{sguBlue}\bfseries\fontsize{22}{27}\selectfont
+    Phân loại biển báo giao thông GTSRB\par}
+  \vspace{1mm}
+  {\color{sguBlue}\bfseries\large CNN nhỏ, ResNet-18 và độ bền với ảnh tối/mờ\par}
+  \vspace{4mm}
+  \begin{tabular}{rl}
+    \textbf{Giảng viên hướng dẫn:} & \todo{TS. Đỗ Như Tài} \\[1mm]
+    \textbf{Nhóm thực hiện:}       & \todo{Trần Đình Hải - 3123580011} \\
+                                   & \todo{Trần Công Minh - 3123580026} \\
+                                   & \todo{Lê Thành Nhân - 3123580031} \\
+  \end{tabular}
+  \par\vspace{4mm}
+  {\small \donvi\par}
+  \vspace{3mm}
+  {\bfseries \todo{Ngày ... tháng ... năm 2026}\par}
+\end{frame}}
+
+% ------------------------------------------------------------- mục lục
+\begin{frame}{Nội dung}
+  \vspace{2mm}
+  \hspace*{4mm}\agenda
+\end{frame}
+
+% =====================================================================
+\begin{frame}{1. GIỚI THIỆU}
+  \begin{itemize}
+    \item \textbf{Bài toán: phân loại biển báo giao thông}
+      \begin{itemize}
+        \item \textbf{Đầu vào:} ảnh biển báo đã cắt theo khung (ROI), $64\times64$ RGB
+        \item \textbf{Đầu ra:} một trong \textbf{43 lớp} biển báo của bộ GTSRB (Đức)
+      \end{itemize}
+  \end{itemize}
+  \vspace{2mm}
+  \centering
+  \begin{tikzpicture}
+    \node[inner sep=0] (img) {\includegraphics[height=34mm]{eda_samples_per_class.png}};
+    \node[box, right=6mm of img, minimum width=18mm, minimum height=12mm] (m) {Mô hình\\CNN};
+    \node[box, right=6mm of m, minimum width=18mm, minimum height=12mm, fill=stYellow!25, draw=stYellow!80!black] (o) {43 lớp};
+    \draw[arr] (img) -- (m);
+    \draw[arr] (m) -- (o);
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{1. GIỚI THIỆU}
+  \begin{itemize}\small
+    \item \textbf{Thách thức:}
+      \begin{itemize}
+        \item \textbf{Điều kiện chụp xấu:} ảnh thực tế thường \hl{tối} (đêm, bóng râm) hoặc
+          \hl{mờ} (xe chạy, lấy nét sai).
+        \item \textbf{Lệch lớp:} lớp nhiều nhất có số ảnh gấp khoảng 10 lần lớp ít nhất
+          $\Rightarrow$ dùng \textbf{Macro-F1} làm chỉ số chính.
+        \item \textbf{Ảnh nhỏ, nhiều biển giống nhau:} các biển giới hạn tốc độ, biển tam giác cảnh báo.
+      \end{itemize}
+  \end{itemize}
+  \vspace{1mm}
+  \centering
+  \includegraphics[width=0.8\linewidth]{eda_conditions.png}\\[1mm]
+  \includegraphics[height=20mm]{eda_class_distribution.png}
+\end{frame}
+
+\begin{frame}{1. GIỚI THIỆU}
+  \begin{itemize}
+    \item \textbf{Mục tiêu:} so sánh có kiểm soát, trả lời 3 câu hỏi nghiên cứu (RQ)
+      \begin{itemize}
+        \item \hl{RQ1:} ResNet-18 có tốt hơn CNN nhỏ trên ảnh gốc? \quad(E2 vs E1)
+        \item \hl{RQ2:} skip connection có giúp? \quad(ResNet-18 vs Plain-18: E2 vs E6)
+        \item \hl{RQ3:} augmentation có làm mô hình bền hơn?
+          \begin{itemize}
+            \item RQ3a: aug độ sáng, đo trên ảnh tối \quad(E2 vs E3)
+            \item RQ3b: aug làm mờ, đo trên ảnh mờ \quad(E2 vs E4)
+            \item RQ3c: aug sáng + mờ so với chỉ hình học \quad(E2 vs E5)
+          \end{itemize}
+      \end{itemize}
+    \item \textbf{Nguyên tắc:} câu hỏi và quy tắc kết luận được \hl{ghi trước khi chấm tập test}
+      (\texttt{docs/RQ.md}); tập test chỉ dùng một lần.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{2. NGHIÊN CỨU LIÊN QUAN}
+  \begin{itemize}
+    \item \textbf{Stallkamp và cộng sự\textsuperscript{1}:} giới thiệu bộ \textbf{GTSRB}
+      (43 lớp, hơn 50.000 ảnh) và cuộc thi IJCNN 2011; CNN vượt độ chính xác của con người.
+    \item \textbf{He và cộng sự\textsuperscript{2}:} \textbf{ResNet} dùng \hl{skip connection}
+      để huấn luyện được mạng sâu, tránh suy giảm độ chính xác khi tăng độ sâu.
+    \item \textbf{Hendrycks và Dietterich\textsuperscript{3}:} đánh giá độ bền của mô hình với
+      \hl{nhiễu thường gặp} (tối, mờ, nhiễu hạt, ...) theo nhiều mức độ.
+    \item \todo{thêm 1--2 công trình nhóm đã đọc}
+  \end{itemize}
+  \vfill
+  \begin{tiny}
+    [1] J. Stallkamp, M. Schlipsing, J. Salmen, C. Igel, ``\textbf{\textit{Man vs. computer: Benchmarking machine
+    learning algorithms for traffic sign recognition}},'' \textit{Neural Networks}, vol. 32, pp. 323--332, 2012.\par
+    [2] K. He, X. Zhang, S. Ren, J. Sun, ``\textbf{\textit{Deep Residual Learning for Image Recognition}},''
+    in \textit{CVPR}, 2016, pp. 770--778.\par
+    [3] D. Hendrycks, T. Dietterich, ``\textbf{\textit{Benchmarking Neural Network Robustness to Common
+    Corruptions and Perturbations}},'' in \textit{ICLR}, 2019.\par
+  \end{tiny}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \begin{itemize}
+    \item \textbf{Tổng quan quy trình}
+  \end{itemize}
+  \vspace{1mm}
+  \centering
+  \begin{tikzpicture}[node distance=4mm and 6mm]
+    \node[box, text width=27mm] (a) {Ảnh GTSRB\\(train gốc 39.209)};
+    \node[box, text width=27mm, right=of a] (b) {Cắt ROI,\\resize $64\times64$};
+    \node[box, text width=27mm, right=of b] (c) {Chia train/val\\theo \textbf{track}};
+    \node[box, text width=27mm, below=of c, fill=stGreen!20, draw=stGreen!70!black] (d)
+      {\textbf{Augmentation}\\hình học / sáng / mờ};
+    \node[box, text width=27mm, left=of d, fill=stYellow!25, draw=stYellow!80!black] (e)
+      {\textbf{Mô hình}\\SmallCNN / ResNet-18\\/ Plain-18};
+    \node[box, text width=27mm, left=of e] (f) {Chọn \texttt{best.pt}\\theo \textbf{val} Macro-F1};
+    \node[box, text width=58mm, below=of e, xshift=-16.5mm, fill=stPink!18, draw=stPink!80!black] (g)
+      {\textbf{Chấm test (1 lần):} ảnh gốc, tối 0,70 / 0,55 / 0,35,\\mờ $\sigma$ 1,0 / 1,5 / 2,5};
+    \draw[arr] (a) -- (b);
+    \draw[arr] (b) -- (c);
+    \draw[arr] (c) -- (d);
+    \draw[arr] (d) -- (e);
+    \draw[arr] (e) -- (f);
+    \draw[arr] (f.south) -- (f.south |- g.north);
+  \end{tikzpicture}
+  \vspace{2mm}
+  \begin{itemize}
+    \item Ảnh trong DataLoader giữ ở $[0,1]$; chuẩn hóa mean/std nằm \hl{bên trong mô hình}.
+    \item \hl{Không lật ngang} ảnh vì làm sai nghĩa biển báo (rẽ trái $\leftrightarrow$ rẽ phải).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \begin{itemize}
+    \item \textbf{Kiến trúc:} \hl{ResNet-18} và \hl{Plain-18} giống hệt nhau, chỉ khác phép cộng skip
+  \end{itemize}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \centering
+    \begin{tikzpicture}[node distance=4mm]
+      \node (in) {$x$};
+      \node[box, minimum width=30mm, below=of in] (c1) {Conv $3\times3$ -- BN -- ReLU};
+      \node[box, minimum width=30mm, below=of c1] (c2) {Conv $3\times3$ -- BN};
+      \node[circle, draw, inner sep=1pt, below=of c2] (add) {$+$};
+      \node[box, minimum width=30mm, below=of add] (r) {ReLU};
+      \draw[arr] (in) -- (c1);
+      \draw[arr] (c1) -- (c2);
+      \draw[arr] (c2) -- (add);
+      \draw[arr] (add) -- (r);
+      \draw[arr, stPink!90!black] ($(in)!0.5!(c1)$) -- ++(20mm,0) |- node[pos=0.25, right, font=\scriptsize]{skip} (add.east);
+      \node[below=2mm of r, font=\footnotesize\bfseries] {BasicBlock (ResNet-18)};
+    \end{tikzpicture}
+    \column{0.45\textwidth}
+    \small
+    \begin{itemize}
+      \item \textbf{SmallCNN (E1):} 3 khối Conv--BN--ReLU--MaxPool, GAP, FC\\
+        \hl{99 nghìn} tham số
+      \item \textbf{ResNet-18 (E2--E5):} kiểu CIFAR cho ảnh 64$\times$64, 4 tầng $\times$ 2 block\\
+        \hl{11,19 triệu} tham số
+      \item \textbf{Plain-18 (E6):} bỏ phép cộng và shortcut $1\times1$\\
+        \hl{11,02 triệu} tham số
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \begin{itemize}
+    \item \textbf{Thiết kế thực nghiệm:} mỗi lần chỉ đổi \hl{một} yếu tố so với E2
+  \end{itemize}
+  \vspace{1mm}
+  \centering\small
+  \begin{sgutable}{|l|l|c|c|c|}
+    \rowcolor{tabHead}
+    \hd{Thực nghiệm} & \hd{Mô hình} & \hd{Hình học} & \hd{Độ sáng} & \hd{Làm mờ} \\
+    E1 & SmallCNN  & \checkmark & \checkmark & \checkmark \\
+    \textbf{E2 (chính)} & \textbf{ResNet-18} & \checkmark & \checkmark & \checkmark \\
+    E3 & ResNet-18 & \checkmark & --        & \checkmark \\
+    E4 & ResNet-18 & \checkmark & \checkmark & --        \\
+    E5 & ResNet-18 & \checkmark & --        & --        \\
+    E6 & Plain-18  & \checkmark & \checkmark & \checkmark \\
+  \end{sgutable}
+  \vspace{1mm}
+  \begin{itemize}
+    \item \textbf{Hình học:} xoay $\pm10^\circ$, dịch 10\%, co giãn 0,9--1,1
+    \item \textbf{Độ sáng:} hệ số 0,5--1,3 \quad \textbf{Làm mờ:} Gaussian $\sigma$ 0,1--1,5 \quad (mỗi loại $p=0{,}5$)
+    \item Mỗi thực nghiệm chạy \hl{3 seed} (42, 43, 44) $\Rightarrow$ 18 lần huấn luyện
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{3. PHƯƠNG PHÁP}
+  \begin{itemize}\small
+    \item \textbf{Huấn luyện:} AdamW, lr $10^{-3}$, weight decay $10^{-2}$ (dò lưới trên val cho E2),
+      cosine schedule, 20 epoch, batch 64, mixed precision.
+    \item \textbf{Chỉ số chính -- Macro-F1:} mỗi lớp có trọng số như nhau
+      \[
+        \text{Macro-F1} = \frac{1}{K}\sum_{k=1}^{K} \frac{2\,P_k R_k}{P_k + R_k}, \qquad K = 43
+      \]
+    \item \textbf{So sánh hai thực nghiệm A, B:}
+      $\Delta = \overline{F1}_A - \overline{F1}_B$ (trung bình 3 seed)
+    \item \textbf{Kết luận ``ủng hộ''} khi \hl{đủ cả 3 điều kiện} (định trước):
+      \begin{itemize}
+        \item cả 3 cặp seed cho $\Delta$ \textbf{cùng dấu};
+        \item khoảng tin cậy bootstrap 95\% (ghép cặp, 2000 lần) \textbf{không chứa 0};
+        \item $|\Delta| \ge 0{,}005$.
+      \end{itemize}
+      Ngược lại: ``chưa đủ chứng cứ''.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \begin{itemize}
+    \item \textbf{Dữ liệu huấn luyện, kiểm định và kiểm tra:}
+  \end{itemize}
+  \vspace{2mm}
+  \centering
+  \begin{sgutable}{|l|r|l|}
+    \rowcolor{tabHead}
+    \hd{Tập} & \hd{Số ảnh} & \hd{Ghi chú} \\
+    Train & 31.379 & huấn luyện, có augmentation \\
+    Val   & 7.830  & chọn checkpoint, dò lr \\
+    Test  & 12.630 & chấm 1 lần ở 7 điều kiện \\
+  \end{sgutable}
+  \vspace{1mm}
+  \begin{itemize}
+    \item Chia train/val theo \hl{track} (chuỗi ảnh của cùng một biển) để tránh rò rỉ giữa hai tập.
+    \item Phần cứng: E1--E3 trên GTX 1650, E4--E6 trên Tesla T4 (Colab).
+  \end{itemize}
+  \centering\includegraphics[width=0.48\linewidth]{eda_tracks_split.png}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \begin{itemize}
+    \item \textbf{Đường học} (val Macro-F1 theo epoch, 18 lần chạy)
+  \end{itemize}
+  \centering
+  \includegraphics[width=\linewidth]{curves_val_all.png}
+  \begin{itemize}
+    \item Val Macro-F1 tốt nhất (trung bình 3 seed): E2--E6 từ 0,984 đến 0,990; SmallCNN 0,935.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \begin{itemize}
+    \item \textbf{Kết quả định lượng trên tập test} (Macro-F1, trung bình $\pm$ độ lệch chuẩn 3 seed)
+  \end{itemize}
+  \centering
+  \resizebox{0.95\linewidth}{!}{%
+  \begin{sgutable}{|l|c|c|c|c|}
+    \rowcolor{tabHead}
+    \hd{Thực nghiệm} & \hd{Ảnh gốc $\uparrow$} & \hd{TB 3 mức tối $\uparrow$} & \hd{TB 3 mức mờ $\uparrow$} & \hd{ms/ảnh $\downarrow$} \\
+    E1 SmallCNN          & 0,9420 \sd{0,0113} & 0,9029 \sd{0,0073} & 0,8978 \sd{0,0069} & \best{0,9} \\
+    \textbf{E2 ResNet-18}& 0,9761 \sd{0,0031} & 0,9753 \sd{0,0063} & 0,9681 \sd{0,0033} & 3,6 \\
+    E3 bỏ aug sáng       & \best{0,9781} \sd{0,0043} & 0,9667 \sd{0,0016} & 0,9702 \sd{0,0043} & 3,4 \\
+    E4 bỏ aug mờ         & 0,9689 \sd{0,0131} & 0,9605 \sd{0,0176} & 0,9566 \sd{0,0160} & 3,9 \\
+    E5 chỉ hình học      & 0,9748 \sd{0,0081} & \best{0,9761} \sd{0,0018} & \best{0,9741} \sd{0,0047} & 3,2 \\
+    E6 Plain-18          & 0,9711 \sd{0,0088} & 0,9707 \sd{0,0105} & 0,9653 \sd{0,0049} & 3,2 \\
+  \end{sgutable}}
+  \vspace{1mm}
+  \small
+  \begin{itemize}
+    \item Mọi mô hình 18 lớp hơn SmallCNN \hl{3--4 điểm} trên ảnh gốc và \hl{6--8 điểm} trên ảnh tối/mờ.
+    \item Chênh lệch giữa E2--E6 nhỏ, cùng cỡ độ lệch chuẩn giữa các seed $\Rightarrow$ cần kiểm định (slide sau).
+    \item Thời gian suy luận: batch 1, đo trên GTX 1650.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \begin{itemize}
+    \item \textbf{Độ bền theo từng mức tối / mờ}
+  \end{itemize}
+  \centering
+  \includegraphics[height=0.70\textheight]{robustness_dark_blur.png}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \begin{itemize}
+    \item \textbf{Trả lời câu hỏi nghiên cứu}
+  \end{itemize}
+  \centering
+  \resizebox{0.95\linewidth}{!}{%
+  \begin{sgutable}{|l|l|r|c|c|l|}
+    \rowcolor{tabHead}
+    \hd{RQ} & \hd{So sánh} & \hd{$\Delta$} & \hd{Cùng dấu} & \hd{CI 95\%} & \hd{Kết luận} \\
+    RQ1  & E2--E1, gốc & +0,034  & 3/3 & [+0,030; +0,039] & \best{ủng hộ} \\
+    RQ2  & E2--E6, gốc & +0,005  & 2/3 & [+0,002; +0,008] & chưa đủ chứng cứ \\
+    RQ3a & E2--E3, tối & +0,009  & 3/3 & [+0,007; +0,011] & \best{ủng hộ} \\
+    RQ3b & E2--E4, mờ  & +0,011  & 2/3 & [+0,009; +0,014] & chưa đủ chứng cứ \\
+    RQ3c & E2--E5, tối & $-$0,001 & 2/3 & [$-$0,003; +0,001] & chưa đủ chứng cứ \\
+    RQ3c & E2--E5, mờ  & $-$0,006 & 2/3 & [$-$0,008; $-$0,004] & chưa đủ chứng cứ \\
+  \end{sgutable}}
+  \par\vspace{1mm}
+  \includegraphics[width=0.62\linewidth]{rq_forest.png}\par
+  {\scriptsize Cùng dấu: số seed có $\Delta$ cùng dấu với trung bình.}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \begin{itemize}
+    \item \textbf{Thảo luận:}
+      \begin{itemize}
+        \item \hl{RQ1:} ResNet-18 hơn SmallCNN ở cả 3 seed; khoảng cách lớn hơn khi ảnh tối/mờ.
+        \item \hl{RQ2:} $\Delta$ vừa chạm ngưỡng 0,005 nhưng seed 43 ngược dấu $\Rightarrow$
+          chưa kết luận được skip connection giúp ở độ sâu 18 lớp.
+        \item \hl{RQ3a:} aug độ sáng giúp trên ảnh tối, cả 3 seed cùng dấu.
+        \item \hl{RQ3b:} bỏ aug mờ làm kém đi ở 2/3 seed, seed 42 ngược dấu.
+        \item \hl{RQ3c:} không thấy aug sáng + mờ hơn chỉ hình học; trên ảnh mờ E5 còn nhỉnh hơn ở 2/3 seed.
+      \end{itemize}
+    \item \textbf{Lưu ý:} chỉ 3 seed; hai nhóm thực nghiệm huấn luyện trên hai loại GPU khác nhau.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \begin{itemize}
+    \item \textbf{RQ2 -- skip connection:} đường học E2 vs E6 và độ lớn gradient lúc khởi tạo
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.76\linewidth]{curves_e2_e6.png}
+  \begin{columns}[c]
+    \column{0.47\textwidth}
+    \includegraphics[width=\linewidth]{gradflow_init.png}
+    \column{0.53\textwidth}
+    \small
+    \begin{itemize}
+      \item Plain-18 chỉ chậm hơn ở \hl{epoch 1} (val F1 0,62 so với 0,92), bắt kịp từ khoảng epoch 3.
+      \item \hl{Không thấy gradient biến mất} ở Plain-18; gradient ở các block đầu còn lớn hơn.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{PHÂN TÍCH LỖI (E2, seed 43 -- chọn theo val)}
+  \vspace{1mm}
+  \centering
+  \includegraphics[width=0.72\linewidth]{confusion_e2_s43.png}
+  \raggedright\small
+  \begin{itemize}
+    \item Cặp nhầm nhiều nhất trên ảnh gốc:
+      \begin{itemize}
+        \item \textit{Double curve} $\rightarrow$ \textit{Right-of-way at next intersection}: 24 ảnh (27\% của lớp)
+        \item \textit{General caution} $\rightarrow$ \textit{Pedestrians}: 29 ảnh (7\%)
+        \item \textit{Bumpy road} $\rightarrow$ \textit{Children crossing}: 16 ảnh (13\%)
+      \end{itemize}
+    \item Đều là \hl{biển tam giác viền đỏ}, chỉ khác hình vẽ nhỏ bên trong.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{F1 TỪNG LỚP: CÁC LỚP YẾU NHẤT}
+  \vspace{2mm}
+  \centering
+  \includegraphics[width=0.78\linewidth]{per_class_f1_worst.png}
+  \raggedright\small
+  \begin{itemize}
+    \item Ảnh gốc: \textit{Double curve} 0,77; \textit{Pedestrians} 0,79; \textit{Bumpy road} 0,86;
+      \textit{Roundabout mandatory} 0,89.
+    \item \textit{Pedestrians} giảm còn 0,62 khi mờ $\sigma=2{,}5$; \textit{Speed limit (20km/h)} giảm từ 1,00 còn 0,82 khi tối 0,35.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{MỘT SỐ TRƯỜNG HỢP SAI}
+  \vspace{2mm}
+  \centering
+  \includegraphics[width=\linewidth]{errors_examples.png}
+  \vspace{1mm}
+  \raggedright\small
+  \todo{Nhận xét: các ảnh sai thường ... (rất tối, bị che, biển tam giác có hình bên trong giống nhau)}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{GRAD-CAM: MÔ HÌNH NHÌN VÀO ĐÂU?}
+  \vspace{2mm}
+  \centering
+  \includegraphics[width=\linewidth]{gradcam_e2_s43.png}
+  \vspace{1mm}
+  \raggedright\small
+  \todo{Nhận xét: vùng nóng tập trung ở ... của biển báo}
+\end{frame}
+
+\begin{frame}{4. THỰC NGHIỆM VÀ THẢO LUẬN}
+  \case{DEMO}
+  \vspace{4mm}
+  \centering
+  \todo{Ảnh chụp giao diện Gradio: tải ảnh lên $\rightarrow$ top-5 lớp kèm xác suất}
+  \vspace{4mm}
+
+  \todo{Link video demo}
+\end{frame}
+
+% =====================================================================
+\begin{frame}{5. KẾT LUẬN}
+  \begin{itemize}
+    \item ResNet-18 đạt \hl{Macro-F1 0,976} trên tập test (ảnh gốc), hơn CNN nhỏ \hl{0,034}
+      và bền hơn rõ khi ảnh tối/mờ.
+    \item \textbf{Augmentation độ sáng} giúp mô hình bền hơn với ảnh tối (RQ3a).
+    \item Chưa đủ chứng cứ cho:
+      \begin{itemize}
+        \item skip connection ở độ sâu 18 lớp (RQ2);
+        \item augmentation làm mờ (RQ3b) và aug sáng + mờ so với chỉ hình học (RQ3c).
+      \end{itemize}
+    \item \textbf{Hạn chế:} 3 seed; hai loại GPU; ảnh tối/mờ là nhiễu tổng hợp, chưa phải ảnh chụp thật.
+    \item \textbf{Hướng phát triển:} \todo{thêm seed, mạng sâu hơn (ResNet-34/50) cho RQ2,
+      thử trên ảnh chụp ban đêm thật, ...}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{PHÂN CÔNG CÔNG VIỆC}
+  \vspace{3mm}
+  \centering
+  \begin{sgutable}{|l|p{0.62\linewidth}|}
+    \rowcolor{tabHead}
+    \hd{Thành viên} & \hd{Công việc} \\
+    \todo{A} & \todo{...} \\
+    \todo{B} & \todo{...} \\
+    \todo{C} & \todo{...} \\
+  \end{sgutable}
+\end{frame}
+
+% ------------------------------------------------------------- cảm ơn
+{\setbeamertemplate{background}{\sgubg[\sideblocks{0.17\paperwidth}]}
+\begin{frame}
+  \centering
+  \vspace*{14mm}
+  \begin{tikzpicture}
+    \node[text=black!28, align=center, font=\fontsize{34}{40}\selectfont\bfseries] at (0.8pt,-0.9pt)
+      {CẢM ƠN\\ĐÃ LẮNG NGHE};
+    \node[text=sguBlue, align=center, font=\fontsize{34}{40}\selectfont\bfseries]
+      {CẢM ƠN\\ĐÃ LẮNG NGHE};
+  \end{tikzpicture}
+\end{frame}}
+
+\end{document}
