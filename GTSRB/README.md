@@ -47,6 +47,14 @@ python -m gtsrb.evaluate --run runs/e2_s42 runs/e2_s43 runs/e2_s44   # chấm te
 python -m gtsrb.compare                                               # kết luận RQ (cần đủ 18 run đã chấm)
 ```
 
+Dự đoán một ảnh bất kỳ (biển báo đã cắt sát; `--roi x1 y1 x2 y2` để cắt theo khung trước):
+
+```bash
+python -m gtsrb.predict --run runs/e2_s43 anh.jpg          # in 5 lớp có xác suất cao nhất
+```
+
+Trong code: `from gtsrb.predict import load_model, preprocess, predict_topk` (app demo dùng ba hàm này).
+
 Huấn luyện lại một run: `python -m gtsrb.train --config configs/e2_resnet18.yaml --seed 42 --out_dir runs_new`
 (seed lấy từ `--seed`; mỗi run ghi `config.yaml`, `env.json` để biết commit, GPU, phiên bản thư viện).
 
