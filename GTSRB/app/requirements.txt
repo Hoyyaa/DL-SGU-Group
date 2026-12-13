@@ -1,0 +1,11 @@
+# Thư viện cho app Streamlit (Streamlit Community Cloud đọc file này vì nằm cạnh streamlit_app.py).
+# Dùng bản torch chỉ chạy CPU để cài nhanh và nhẹ; cùng phiên bản với .venv lúc huấn luyện.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+numpy
+pandas
+pillow
+pyyaml
+streamlit
+huggingface_hub
