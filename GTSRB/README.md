@@ -53,7 +53,34 @@ Dự đoán một ảnh bất kỳ (biển báo đã cắt sát; `--roi x1 y1 x2
 python -m gtsrb.predict --run runs/e2_s43 anh.jpg          # in 5 lớp có xác suất cao nhất
 ```
 
-Trong code: `from gtsrb.predict import load_model, preprocess, predict_topk` (app demo dùng ba hàm này).
+Trong code: `from gtsrb.predict import load_model, preprocess, predict_topk, predict_image`
+(`predict_image` thêm làm tối / làm mờ bằng đúng hàm chấm RQ3; app demo dùng hàm này).
+
+### App demo (Streamlit)
+
+Tải ảnh biển báo lên, xem top-k của ResNet-18 (E2), SmallCNN (E1), Plain-18 (E6) cạnh nhau, kéo thanh trượt
+làm tối / làm mờ để thấy mô hình nào bền hơn. Mỗi thí nghiệm dùng seed có val Macro-F1 cao nhất:
+`e2_s43`, `e1_s44`, `e6_s44`.
+
+```bash
+pip install streamlit huggingface_hub
+streamlit run app/streamlit_app.py          # dùng runs/<run>/best.pt trên máy
+```
+
+Deploy lên Streamlit Community Cloud (máy chủ không có `runs/`, nên checkpoint đặt trên Hugging Face Hub):
+
+1. Tạo model repo trên Hugging Face (ví dụ `<user>/gtsrb-checkpoints`), tải lên 3 file, giữ đúng đường dẫn:
+   ```bash
+   hf auth login
+   hf upload <user>/gtsrb-checkpoints runs/e2_s43/best.pt e2_s43/best.pt
+   hf upload <user>/gtsrb-checkpoints runs/e1_s44/best.pt e1_s44/best.pt
+   hf upload <user>/gtsrb-checkpoints runs/e6_s44/best.pt e6_s44/best.pt
+   ```
+2. share.streamlit.io → Create app → repo này, nhánh `main`, file `GTSRB/app/streamlit_app.py`.
+   Advanced settings: Python 3.11; Secrets: `GTSRB_HF_REPO = "<user>/gtsrb-checkpoints"`.
+   Thư viện cài từ `app/requirements.txt` (torch bản CPU).
+3. Repo Hugging Face để public thì không cần token. Nếu để private, thêm `HF_TOKEN = "..."` vào Secrets,
+   tuyệt đối không ghi token vào code.
 
 Huấn luyện lại một run: `python -m gtsrb.train --config configs/e2_resnet18.yaml --seed 42 --out_dir runs_new`
 (seed lấy từ `--seed`; mỗi run ghi `config.yaml`, `env.json` để biết commit, GPU, phiên bản thư viện).
@@ -92,7 +119,9 @@ GTSRB/
 │   ├── models/         __init__.py (Classifier, build_model, NETS), small_cnn.py ; resnet18.py, plain18.py 
 │   ├── utils/          config.py (load_config, ROOT), seed.py (set_seed)
 │   ├── train.py        huấn luyện 
+│   ├── predict.py      dự đoán ảnh bất kỳ (CLI + hàm cho app)
 │   └── evaluate.py     chấm test theo điều kiện orig / dark / blur 
+├── app/                streamlit_app.py + requirements.txt (demo)
 ├── tests/              pytest; test_contracts.py là "đặc tả chạy được"
 └── notebooks/          00 tái lập, 01 EDA, 03 mô hình và đường cong học (RQ2), 04 kết quả test và RQ,
                         05 phân tích lỗi và Grad-CAM; hình lưu ở docs/figures/, bảng ở results/

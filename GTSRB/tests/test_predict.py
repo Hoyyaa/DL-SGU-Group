@@ -61,3 +61,15 @@ def test_cli_runs(tmp_path, capsys):
     out = main(["--run", str(run), str(img), "--k", "3", "--device", "cpu"])
     assert len(out[str(img)]) == 3
     assert "1. [" in capsys.readouterr().out
+
+
+def test_predict_image_applies_same_corruptions_as_rq3(tmp_path):
+    from gtsrb.data.corruptions import blur, darken
+    from gtsrb.predict import predict_image
+
+    model, _ = load_model(_fake_run(tmp_path))
+    path = _fake_image(tmp_path)
+    x0, top0 = predict_image(model, path)
+    assert torch.equal(x0, preprocess(path)) and len(top0) == 5
+    x, top = predict_image(model, path, brightness=0.35, sigma=1.5, k=3)
+    assert torch.allclose(x, blur(darken(preprocess(path), 0.35), 1.5)) and len(top) == 3

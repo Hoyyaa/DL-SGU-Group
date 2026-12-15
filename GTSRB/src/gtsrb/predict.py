@@ -16,13 +16,15 @@ import torch
 from PIL import Image
 
 from gtsrb.data.classes import CLASS_NAMES
+from gtsrb.data.corruptions import blur, darken
 from gtsrb.models import build_model
 from gtsrb.utils.console import utf8_console
 
 
 def load_model(run_dir, device="cpu"):
     """Nạp best.pt của một run. Trả về (model ở chế độ eval, cfg)."""
-    ck = torch.load(Path(run_dir) / "best.pt", map_location=device, weights_only=False)
+    # weights_only=True: chỉ nạp tensor và kiểu cơ bản, an toàn với checkpoint tải từ mạng (Hugging Face)
+    ck = torch.load(Path(run_dir) / "best.pt", map_location=device, weights_only=True)
     cfg = ck["cfg"]
     # mean/std tạm, không cần data/splits/norm_stats.json; giá trị thật của tập train
     # được ghi đè khi load_state_dict (norm.mean, norm.std)
@@ -49,6 +51,19 @@ def predict_topk(model, x: torch.Tensor, k: int = 5):
     probs = torch.softmax(model(x.to(device)), dim=1)[0].cpu()
     p, idx = probs.topk(k)
     return [(int(i), CLASS_NAMES[int(i)], float(v)) for v, i in zip(p, idx)]
+
+
+def predict_image(model, image, size: int = 64, roi=None, brightness: float = 1.0, sigma: float = 0.0, k: int = 5):
+    """Tiền xử lý -> (tùy chọn) làm tối/làm mờ như RQ3 -> top-k. Trả về (x, top) với x là ảnh mô hình thấy.
+
+    brightness < 1 gọi darken(x, brightness); sigma > 0 gọi blur(x, sigma), đúng hàm dùng khi chấm độ bền.
+    """
+    x = preprocess(image, size, roi)
+    if brightness < 1.0:
+        x = darken(x, brightness)
+    if sigma > 0:
+        x = blur(x, sigma)
+    return x, predict_topk(model, x, k)
 
 
 def main(argv=None):
